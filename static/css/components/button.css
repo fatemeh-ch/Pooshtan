@@ -207,3 +207,52 @@ Back to Index (404.html)
   background-color: var(--color-status-error);
   transition: var(--transition-slow);
 }
+
+
+/* 
+=================
+Clear Sort Filter
+=================
+*/
+
+.clear-sort-filter-btn{
+  background-color: var(--color-status-warning);
+  color: var(--color-button-primary-text);
+  font-size: 0.8rem;
+
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+}
+
+.clear-sort-filter-btn:hover{
+  background-color: var(--color-status-error);
+  transition: var(--transition-slow);
+}
+
+.clear-sort-filter-btn svg{
+  width: 18px;
+  height: 18px;
+
+  stroke-width: 1.5;
+  margin-right: var(--spacing-sm);
+}
+
+
+/* 
+===================
+Send filters Button
+===================
+*/
+
+.send-filters-btn{
+  background-color: var(--color-accent-caramel-brown);
+  color: var(--color-button-primary-text);
+  
+  padding: 0.3rem 0;
+  border-radius: var(--radius-md);
+}
+
+.send-filters-btn:hover{
+  background-color: var(--color-text-charcoal-brown);
+  transition: var(--transition-slow);
+}

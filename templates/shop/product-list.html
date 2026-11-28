@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% load static %}
@@ -8,12 +9,365 @@
 
 {% block extra_css %}
 
+<link rel="stylesheet" href="{% static 'css/pages/product-list.css' %}">
+
 {% endblock extra_css %}
 
 
 {% block content %}
 
+<!-- Primary Banner -->
 
+<div class="primary-banner">
+    <img src="{% static 'images/product-list-banner.png' %}" alt="بنر لیست محصولات">
+</div>
+
+<!-- End of Primary Banner -->
+
+
+<!-- Sub Menu -->
+
+<div class="sub-menu d-flex">
+
+    <!-- Index home page -->
+
+    <a href="{% url 'website:index' %}" class="d-flex flex-center">صفحه اصلی
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="15" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="lucide lucide-chevron-left preview-icon">
+            <path d="m15 18-6-6 6-6" />
+        </svg>
+    </a>
+
+    <!-- Product -->
+
+    <p class="d-flex flex-center">محصولات</p>
+
+</div>
+
+<!-- End of Sub Menu -->
+
+
+<!-- Main Content -->
+
+<div class="main-content d-grid">
+
+    <!-- Sort Filter Box -->
+
+    <section class="sort-filter-box d-flex justify-between align-center">
+
+        <p>مرتب سازی بر اساس :</p>
+
+        <a href="{% querystring sort='newest' page=None %}"
+            class="{% if selected_sort == 'newest' %}active{% endif %}">
+            جدید ترین
+        </a>
+
+        <a href="{% querystring sort='highest_price' page=None %}"
+            class="{% if selected_sort == 'highest_price' %}active{% endif %}">
+            بیشترین قیمت
+        </a>
+
+        <a href="{% querystring sort='lowest_price' page=None %}"
+            class="{% if selected_sort == 'lowest_price' %}active{% endif %}">
+            کمترین قیمت
+        </a>
+
+        <a href="?" class="d-flex align-center clear-sort-filter-btn">
+            حذف فیلتر
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="lucide lucide-trash preview-icon">
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                <path d="M3 6h18" />
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+
+        </a>
+
+    </section>
+
+    <!-- End of Sort Filter Box -->
+
+
+    <!-- Sidebar Filters -->
+
+    <form method="get">
+
+        <!-- Preserve Selected Sorting -->
+
+        <input type="hidden" name="sort" value="{{ selected_sort }}">
+
+        <aside class="sidebar-filters d-flex flex-column">
+
+            <!-- Title -->
+
+            <p class="d-flex title flex-center">
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-funnel preview-icon">
+                    <path
+                        d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
+                </svg>
+
+                فیلتر محصولات
+
+            </p>
+
+            <!-- Categories -->
+
+            <div class="categories d-flex flex-column">
+
+                <p class="title">دسته بندی</p>
+
+                {% for category in categories %}
+
+                <!-- Category Item -->
+
+                <div class="category-item d-flex align-center">
+
+                    <input type="checkbox"
+                        name="category"
+                        id="category-{{ category.id }}"
+                        value="{{ category.id }}"
+                        {% if category.id|stringformat:"s" in selected_categories %}checked{% endif %}>
+
+                    <label for="category-{{ category.id }}">
+                        {{ category.title }}
+                        ({{ category.products_count }})
+                    </label>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- Sizes -->
+
+            <div class="sizes">
+
+                <p class="title">سایز</p>
+
+                <div class="sizes-list d-flex">
+
+                    {% for size in sizes %}
+
+                    <div class="size-item">
+
+                        <input type="checkbox"
+                            name="size"
+                            id="size-{{ size.id }}"
+                            value="{{ size.id }}"
+                            {% if size.id|stringformat:"s" in selected_sizes %}checked{% endif %}>
+
+                        <label for="size-{{ size.id }}" class="d-flex flex-center">
+                            {{ size.title }}
+                        </label>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- Submit Button -->
+
+            <button type="submit" class="send-filters-btn">
+                اعمال فیلتر
+            </button>
+
+        </aside>
+
+    </form>
+
+    <!-- End of Sidebar Filters -->
+
+
+    <!-- Products List -->
+
+    <section class="product-list d-grid">
+
+        {% if products %}
+
+            {% for product in products %}
+
+            <!-- Product Item -->
+
+            <div class="new-product-item product-card d-flex flex-column position-relative">
+
+                <!-- Product Image -->
+
+                {% with product_color=product.product_colors.first %}
+
+                    {% if product_color %}
+
+                        {% with product_image=product_color.images.first %}
+
+                            {% if product_image %}
+                                <img src="{{ product_image.image.url }}" alt="{{ product_image.alt_text }}">
+                            {% endif %}
+
+                        {% endwith %}
+
+                    {% endif %}
+
+                {% endwith %}
+
+                <!-- Wish List Icon -->
+
+                <a href="#" class="position-absolute wishlist-btn">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-heart preview-icon">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                    </svg>
+
+                </a>
+
+                <!-- Product Title & Add to cart -->
+
+                <div class="product-title d-flex justify-between align-center">
+
+                    <a href="{% url 'shop:product-detail' slug=product.slug %}">
+                        {{ product.title }}
+                    </a>
+
+                    <a href="#" class="add-to-cart-btn">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-shopping-cart preview-icon">
+                            <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" />
+                            <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" />
+                            <circle cx="18" cy="20" r="2" />
+                            <circle cx="8" cy="20" r="2" />
+                        </svg>
+
+                    </a>
+
+                </div>
+
+                <!-- Product Price -->
+
+                <p class="d-flex flex-center">{{ product.price }} تومان</p>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <!-- No Products Found -->
+
+            <div class="no-products-found d-flex flex-column flex-center text-center">
+
+                <h3>محصولی یافت نشد!</h3>
+
+                <p>
+                    متأسفانه محصولی مطابق فیلترهای انتخاب‌شده پیدا نکردیم.
+                </p>
+
+                <a href="?">
+                    حذف فیلترها و مشاهده همه محصولات
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- End of Products List -->
+
+
+    <!-- Pagination -->
+
+        {% if is_paginated %}
+
+        <div class="pagination d-flex flex-center">
+
+            <span class="previous d-flex flex-center">
+
+                <!-- Previous Page -->
+
+                {% if page_obj.has_previous %}
+
+                    <a href="{% querystring page=page_obj.previous_page_number %}" class="d-flex">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-move-right preview-icon">
+                            <path d="M18 8L22 12L18 16"/>
+                            <path d="M2 12H22"/>
+                        </svg>
+                    </a>
+
+                {% endif %}
+
+
+                <!-- Page Numbers -->
+
+                {% for page_number in page_obj.paginator.page_range %}
+
+                    {% if page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
+
+                        {% if page_number == page_obj.number %}
+
+                            <span class="current">
+                                {{ page_number }}
+                            </span>
+
+                        {% else %}
+
+                            <a href="{% querystring page=page_number %}">
+                                {{ page_number }}
+                            </a>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                {% endfor %}
+
+
+                <!-- Next Page -->
+
+                {% if page_obj.has_next %}
+
+                    <a href="{% querystring page=page_obj.next_page_number %}" class="d-flex">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-move-left preview-icon">
+                            <path d="M6 8L2 12L6 16"/>
+                            <path d="M2 12H22"/>
+                        </svg>
+                    </a>
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+        {% endif %}
+
+    <!-- End of Pagination -->
+
+
+</div>
+
+<!-- End of Main Content -->
 
 {% endblock content %}
 

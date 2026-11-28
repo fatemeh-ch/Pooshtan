@@ -1,8 +1,14 @@
+from django.db.models import Count, Q
 from django.views.generic import (TemplateView,
                                   ListView,
                                   DetailView)
 
-from shop.models import ProductModel, ProductSizeModel, ProductComment
+from shop.models import (ProductModel,
+                         ProductSizeModel,
+                         ProductComment,
+                         ProductCategoryModel,
+                         ProductSizeModel)
+
 from shop.choices import ProductStatusType
 
 # Create your views here.
@@ -27,7 +33,6 @@ class ProductDetailView(DetailView):
             'product_colors__images',
             'product_colors__variants__product_size',
         )
-
 
     def get_context_data(self, **kwargs):
         """Add product color images and approved comments to the template context."""
@@ -56,12 +61,90 @@ class ProductDetailView(DetailView):
             is_approved=True
         )
 
-
         context['similar_products'] = ProductModel.objects.filter(
             status=ProductStatusType.PUBLISHED,
             category=self.object.category
         ).exclude(
             id=self.object.id
         )[:8]
+
+        return context
+
+
+
+
+class ProductListView(ListView):
+    template_name = 'shop/product-list.html'
+    queryset = ProductModel.objects.filter(
+        status=ProductStatusType.PUBLISHED
+    )
+    context_object_name = 'products'
+    paginate_by = 6
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        # Category Filter
+        selected_categories = self.request.GET.getlist('category')
+
+        if selected_categories:
+            queryset = queryset.filter(
+                category__id__in=selected_categories
+            )
+
+        # Size Filter
+        selected_sizes = self.request.GET.getlist('size')
+
+        if selected_sizes:
+            queryset = queryset.filter(
+                product_colors__variants__product_size__id__in=selected_sizes,
+                product_colors__variants__stock__gt=0,
+            ).distinct()
+
+        # Sorting
+        selected_sort = self.request.GET.get('sort', 'newest')
+
+        sort_options = {
+            'newest': '-created_at',
+            'highest_price': '-price',
+            'lowest_price': 'price',
+        }
+
+        if selected_sort not in sort_options:
+            selected_sort = 'newest'
+
+        queryset = queryset.order_by(sort_options[selected_sort])
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # Categories
+        context['categories'] = ProductCategoryModel.objects.filter(
+            is_active=True
+        ).annotate(
+            products_count=Count(
+                'products',
+                filter=Q(
+                    products__status=ProductStatusType.PUBLISHED
+                )
+            )
+        )
+
+        # Sizes
+        context['sizes'] = ProductSizeModel.objects.all()
+
+        # Selected Filters
+        context['selected_categories'] = self.request.GET.getlist('category')
+        context['selected_sizes'] = self.request.GET.getlist('size')
+
+        # Selected Sorting
+        selected_sort = self.request.GET.get('sort', 'newest')
+
+        if selected_sort not in ['newest', 'highest_price', 'lowest_price']:
+            selected_sort = 'newest'
+
+        context['selected_sort'] = selected_sort
 
         return context
