@@ -95,78 +95,51 @@
 
     <!-- Sidebar Filters -->
 
-    <form method="get">
+        <form method="get">
 
-        <!-- Preserve Selected Sorting -->
+            <!-- Preserve Search Query and Selected Sorting -->
 
-        <input type="hidden" name="sort" value="{{ selected_sort }}">
+            <input type="hidden" name="q" value="{{ search_query }}">
+            <input type="hidden" name="sort" value="{{ selected_sort }}">
 
-        <aside class="sidebar-filters d-flex flex-column">
+            <aside class="sidebar-filters d-flex flex-column">
 
-            <!-- Title -->
+                <!-- Title -->
 
-            <p class="d-flex title flex-center">
+                <p class="d-flex title flex-center">
 
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-funnel preview-icon">
-                    <path
-                        d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
-                </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-funnel preview-icon">
+                        <path
+                            d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
+                    </svg>
 
-                فیلتر محصولات
+                    فیلتر محصولات
 
-            </p>
+                </p>
 
-            <!-- Categories -->
+                <!-- Categories -->
 
-            <div class="categories d-flex flex-column">
+                <div class="categories d-flex flex-column">
 
-                <p class="title">دسته بندی</p>
+                    <p class="title">دسته بندی</p>
 
-                {% for category in categories %}
+                    {% for category in categories %}
 
-                <!-- Category Item -->
+                    <!-- Category Item -->
 
-                <div class="category-item d-flex align-center">
-
-                    <input type="checkbox"
-                        name="category"
-                        id="category-{{ category.id }}"
-                        value="{{ category.id }}"
-                        {% if category.id|stringformat:"s" in selected_categories %}checked{% endif %}>
-
-                    <label for="category-{{ category.id }}">
-                        {{ category.title }}
-                        ({{ category.products_count }})
-                    </label>
-
-                </div>
-
-                {% endfor %}
-
-            </div>
-
-            <!-- Sizes -->
-
-            <div class="sizes">
-
-                <p class="title">سایز</p>
-
-                <div class="sizes-list d-flex">
-
-                    {% for size in sizes %}
-
-                    <div class="size-item">
+                    <div class="category-item d-flex align-center">
 
                         <input type="checkbox"
-                            name="size"
-                            id="size-{{ size.id }}"
-                            value="{{ size.id }}"
-                            {% if size.id|stringformat:"s" in selected_sizes %}checked{% endif %}>
+                            name="category"
+                            id="category-{{ category.id }}"
+                            value="{{ category.id }}"
+                            {% if category.id|stringformat:"s" in selected_categories %}checked{% endif %}>
 
-                        <label for="size-{{ size.id }}" class="d-flex flex-center">
-                            {{ size.title }}
+                        <label for="category-{{ category.id }}">
+                            {{ category.title }}
+                            ({{ category.products_count }})
                         </label>
 
                     </div>
@@ -175,18 +148,45 @@
 
                 </div>
 
-            </div>
+                <!-- Sizes -->
 
+                <div class="sizes">
 
-            <!-- Submit Button -->
+                    <p class="title">سایز</p>
 
-            <button type="submit" class="send-filters-btn">
-                اعمال فیلتر
-            </button>
+                    <div class="sizes-list d-flex">
 
-        </aside>
+                        {% for size in sizes %}
 
-    </form>
+                        <div class="size-item">
+
+                            <input type="checkbox"
+                                name="size"
+                                id="size-{{ size.id }}"
+                                value="{{ size.id }}"
+                                {% if size.id|stringformat:"s" in selected_sizes %}checked{% endif %}>
+
+                            <label for="size-{{ size.id }}" class="d-flex flex-center">
+                                {{ size.title }}
+                            </label>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <!-- Submit Button -->
+
+                <button type="submit" class="send-filters-btn">
+                    اعمال فیلتر
+                </button>
+
+            </aside>
+
+        </form>
 
     <!-- End of Sidebar Filters -->
 

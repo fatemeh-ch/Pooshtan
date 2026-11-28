@@ -71,9 +71,15 @@ class ProductDetailView(DetailView):
         return context
 
 
-
-
 class ProductListView(ListView):
+    """
+    Display published products with search, filtering, sorting, and pagination.
+
+    Supports searching products by title and description, filtering by
+    category and available sizes, sorting by creation date and price,
+    and paginating the results.
+    """
+
     template_name = 'shop/product-list.html'
     queryset = ProductModel.objects.filter(
         status=ProductStatusType.PUBLISHED
@@ -82,7 +88,23 @@ class ProductListView(ListView):
     paginate_by = 6
 
     def get_queryset(self):
+        """
+        Retrieve published products based on search, filters, and sorting.
+
+        Searches products by title and description, filters them by
+        selected categories and available sizes, and sorts the results.
+        """
+
         queryset = super().get_queryset()
+
+        # Search Filter
+        search_query = self.request.GET.get('q', '').strip()
+
+        if search_query:
+            queryset = queryset.filter(
+                Q(title__icontains=search_query) |
+                Q(description__icontains=search_query)
+            )
 
         # Category Filter
         selected_categories = self.request.GET.getlist('category')
@@ -118,6 +140,14 @@ class ProductListView(ListView):
         return queryset
 
     def get_context_data(self, **kwargs):
+        """
+        Add filter options, search query, and selected values to the context.
+
+        Provides active categories with their published product counts,
+        available sizes, the search query, selected categories and sizes,
+        and the selected sorting option.
+        """
+
         context = super().get_context_data(**kwargs)
 
         # Categories
@@ -135,8 +165,26 @@ class ProductListView(ListView):
         # Sizes
         context['sizes'] = ProductSizeModel.objects.all()
 
-        # Selected Filters
-        context['selected_categories'] = self.request.GET.getlist('category')
+        # Search Query
+        search_query = self.request.GET.get('q', '').strip()
+        context['search_query'] = search_query
+
+        # Selected Categories
+        selected_categories = self.request.GET.getlist('category')
+
+        if not selected_categories and search_query:
+            selected_categories = self.object_list.values_list(
+                'category_id',
+                flat=True
+            ).distinct()
+
+            selected_categories = [
+                str(category_id) for category_id in selected_categories
+            ]
+
+        context['selected_categories'] = selected_categories
+
+        # Selected Sizes
         context['selected_sizes'] = self.request.GET.getlist('size')
 
         # Selected Sorting
