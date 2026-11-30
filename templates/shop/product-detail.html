@@ -32,8 +32,8 @@
 
     <!-- Product Category -->
 
-    <a href="{% url 'shop:product-category' slug=product.category.slug %}" class="d-flex flex-center">{{
-        product.category.title }}
+    <a href="{% url 'shop:product-category' slug=product.category.slug %}"
+        class="d-flex flex-center">{{product.category.title }}
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="15" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
             class="lucide lucide-chevron-left preview-icon">
@@ -115,31 +115,16 @@
 
         </div>
 
-        <!-- Product Stocks -->
+        <!-- Product Stocks | Quantity -->
 
-        <div class="product-stock d-flex align-center">
-            <p>تعداد</p>
+        <div class="quantity-control d-flex align-center justify-between">
 
-            <p class="d-flex flex-center">
-                <a href="#">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="15" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-plus preview-icon">
-                        <path d="M5 12h14" />
-                        <path d="M12 5v14" />
-                    </svg>
-                </a>
+            <button type="button" class="quantity-btn">−</button>
 
-                1
+            <span>1</span>
 
-                <a href="#">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="15" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-minus preview-icon">
-                        <path d="M5 12h14" />
-                    </svg>
-                </a>
-            </p>
+            <button type="button" class="quantity-btn">+</button>
+
         </div>
 
         <!-- Add To Cart Button -->

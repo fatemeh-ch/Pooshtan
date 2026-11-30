@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% load shop_tags %}
+
+{% block title %}سبد خرید | پوش تن{% endblock title %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/pages/cart.css' %}">
+
+{% endblock extra_css %}
+
+
+{% block content %}
+
+
+<!-- Cart Banner -->
+
+<img src="{% static 'images/Cart-summary-banner.png' %}" alt="بنر-سبد-خرید" class="cart-banner">
+
+<!-- End of Cart Banner -->
+
+
+<!-- Main Content -->
+
+<div class="cart-main d-flex flex-column">
+
+    <!-- Cart Items -->
+
+    <section class="cart-items-section d-flex flex-column">
+
+        <div class="cart-table d-flex flex-column align-center">
+
+            <!-- Cart Table Header -->
+
+            <div class="cart-table-header d-grid align-center">
+
+                <span>محصول</span>
+
+                <span>قیمت واحد</span>
+
+                <span>تعداد</span>
+
+                <span>قیمت کل</span>
+
+                <span>عملیات</span>
+
+            </div>
+
+            <!-- End of Cart Table Header -->
+
+
+            <!-- Cart Item -->
+
+            <div class="cart-item d-grid align-center">
+
+                <!-- Product Details -->
+
+                <div class="cart-product d-flex align-center">
+
+                    <img src="{% static 'images/cart/cart-coat.png' %}" alt="مانتو بلند کلاسیک">
+
+                    <div class="cart-product-info d-flex flex-column">
+
+                        <h2>مانتو بلند کلاسیک</h2>
+
+                        <p>رنگ: کرم <span>|</span> سایز: M</p>
+
+                    </div>
+
+                </div>
+
+                <!-- Unit Price -->
+
+                <p class="cart-unit-price text-center">2,498,000 تومان</p>
+
+                <!-- Product Stocks | Quantity -->
+
+                <div class="quantity-control d-flex align-center justify-between">
+
+                    <button type="button" class="quantity-btn">−</button>
+
+                    <span>1</span>
+
+                    <button type="button" class="quantity-btn">+</button>
+
+                </div>
+
+                <!-- Total Price -->
+
+                <p class="cart-total-price text-center">2,498,000 تومان</p>
+
+                <!-- Remove Item -->
+
+                <button type="button" class="remove-cart-item-btn d-flex flex-center" aria-label="حذف محصول">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                    </svg>
+
+                </button>
+
+            </div>
+
+            <!-- End of Cart Item -->
+
+        </div>
+
+    </section>
+
+    <!-- End of Cart Items -->
+
+
+    <!-- Cart Summary -->
+
+    <section class="cart-summary">
+
+        <div class="summary-details d-grid">
+
+            <!-- Shipping Cost -->
+
+            <div class="summary-shipping d-flex align-center">
+
+                <span class="summary-icon d-flex flex-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 17h4V5H2v12h3" />
+                        <path d="M14 9h4l4 4v4h-3" />
+                        <circle cx="7.5" cy="17.5" r="2.5" />
+                        <circle cx="16.5" cy="17.5" r="2.5" />
+                    </svg>
+
+                </span>
+
+                <div class="d-flex flex-column">
+
+                    <h2>هزینه ارسال</h2>
+
+                    <p>200,000 تومان</p>
+
+                </div>
+
+            </div>
+
+            <!-- End of Shipping Cost -->
+
+
+            <!-- Cart Subtotal -->
+
+            <div class="summary-subtotal d-flex flex-column flex-center">
+
+                <h2>جمع کل سبد خرید</h2>
+
+                <p>3,498,000 تومان</p>
+
+            </div>
+
+            <!-- End of Cart Subtotal -->
+
+        </div>
+
+
+        <!-- Payable Amount -->
+
+        <div class="summary-payable d-flex align-center justify-between">
+
+            <span>مبلغ قابل پرداخت</span>
+
+            <strong>3,498,000 تومان</strong>
+
+        </div>
+
+        <!-- End of Payable Amount -->
+
+    </section>
+
+    <!-- End of Cart Summary -->
+
+
+    <!-- Cart Actions -->
+
+    <div class="cart-actions d-flex align-center justify-between">
+
+        <!-- Remove All Items -->
+
+        <button type="button" class="clear-cart-btn d-flex align-center justify-center">
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+            </svg>
+
+            حذف همه موارد
+
+        </button>
+
+        <!-- End of Remove All Items -->
+
+
+        <!-- Checkout Button -->
+
+        <button type="button" class="checkout-btn d-flex align-center justify-center">
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+
+            ثبت سفارش
+
+        </button>
+
+        <!-- End of Checkout Button -->
+
+    </div>
+
+    <!-- End of Cart Actions -->
+
+
+    <!-- Latest Products -->
+
+    <section class="latest-products d-flex flex-column">
+
+        <h3>جدیدترین محصولات</h3>
+
+        <div class="latest-products-carousel position-relative">
+
+            <button type="button" class="latest-previous-button position-absolute" aria-label="محصولات قبلی">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </button>
+
+            <div class="latest-products-wrapper">
+
+                {% show_latest_products %}
+
+            </div>
+
+            <button type="button" class="latest-next-button position-absolute" aria-label="محصولات بعدی">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                </svg>
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- End of Latest Products -->
+
+</div>
+
+<!-- End of Main Content -->
+
+{% endblock content %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'js/latest-products.js' %}" defer></script>
+
+{% endblock extra_js %}

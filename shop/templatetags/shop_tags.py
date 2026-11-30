@@ -17,7 +17,7 @@ def show_latest_products():
 
     products = ProductModel.objects.filter(
         status=ProductStatusType.PUBLISHED
-    ).order_by('-created_at')
+    ).order_by('-created_at')[:8]
 
     return {
         'products': products

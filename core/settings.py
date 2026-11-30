@@ -40,9 +40,10 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     # Custom Apps
-    'website',
-    'accounts',
-    'shop',
+    "website",
+    "accounts",
+    "shop",
+    "cart"
 ]
 
 MIDDLEWARE = [
