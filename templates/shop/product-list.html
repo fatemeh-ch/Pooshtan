@@ -95,7 +95,7 @@
 
     <!-- Sidebar Filters -->
 
-        <form method="get">
+        <form method="get" action="{% url 'shop:product-list' %}">
 
             <!-- Preserve Search Query and Selected Sorting -->
 
@@ -259,7 +259,7 @@
 
                 <!-- Product Price -->
 
-                <p class="d-flex flex-center">{{ product.price }} تومان</p>
+                <p class="d-flex flex-center">{{ product.show_raw_price }} تومان</p>
 
             </div>
 
@@ -276,11 +276,7 @@
                 <p>
                     متأسفانه محصولی مطابق فیلترهای انتخاب‌شده پیدا نکردیم.
                 </p>
-
-                <a href="?">
-                    حذف فیلترها و مشاهده همه محصولات
-                </a>
-
+                
             </div>
 
         {% endif %}

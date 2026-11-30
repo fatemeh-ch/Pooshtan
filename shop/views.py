@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from django.db.models import Count, Q
 from django.views.generic import (TemplateView,
                                   ListView,
@@ -71,13 +72,14 @@ class ProductDetailView(DetailView):
         return context
 
 
+
+
 class ProductListView(ListView):
     """
     Display published products with search, filtering, sorting, and pagination.
 
     Supports searching products by title and description, filtering by
-    category and available sizes, sorting by creation date and price,
-    and paginating the results.
+    category and available sizes, sorting products, and pagination.
     """
 
     template_name = 'shop/product-list.html'
@@ -87,12 +89,36 @@ class ProductListView(ListView):
     context_object_name = 'products'
     paginate_by = 6
 
+    sort_options = {
+        'newest': '-created_at',
+        'highest_price': '-price',
+        'lowest_price': 'price',
+    }
+
+    def get_category(self):
+        """
+        Retrieve the selected category from GET parameters or URL slug.
+        """
+
+        selected_categories = self.request.GET.getlist('category')
+
+        if not selected_categories and self.kwargs.get('slug'):
+            category = get_object_or_404(
+                ProductCategoryModel,
+                slug=self.kwargs['slug'],
+                is_active=True
+            )
+
+            selected_categories = [str(category.id)]
+
+        return selected_categories
+
     def get_queryset(self):
         """
         Retrieve published products based on search, filters, and sorting.
 
         Searches products by title and description, filters them by
-        selected categories and available sizes, and sorts the results.
+        category and available sizes, and sorts the results.
         """
 
         queryset = super().get_queryset()
@@ -107,7 +133,7 @@ class ProductListView(ListView):
             )
 
         # Category Filter
-        selected_categories = self.request.GET.getlist('category')
+        selected_categories = self.get_category()
 
         if selected_categories:
             queryset = queryset.filter(
@@ -126,26 +152,21 @@ class ProductListView(ListView):
         # Sorting
         selected_sort = self.request.GET.get('sort', 'newest')
 
-        sort_options = {
-            'newest': '-created_at',
-            'highest_price': '-price',
-            'lowest_price': 'price',
-        }
-
-        if selected_sort not in sort_options:
+        if selected_sort not in self.sort_options:
             selected_sort = 'newest'
 
-        queryset = queryset.order_by(sort_options[selected_sort])
+        queryset = queryset.order_by(
+            self.sort_options[selected_sort]
+        )
 
         return queryset
 
     def get_context_data(self, **kwargs):
         """
-        Add filter options, search query, and selected values to the context.
+        Add search query, filter options, and selected values to the context.
 
         Provides active categories with their published product counts,
-        available sizes, the search query, selected categories and sizes,
-        and the selected sorting option.
+        available sizes, selected categories and sizes, and sorting option.
         """
 
         context = super().get_context_data(**kwargs)
@@ -170,7 +191,7 @@ class ProductListView(ListView):
         context['search_query'] = search_query
 
         # Selected Categories
-        selected_categories = self.request.GET.getlist('category')
+        selected_categories = self.get_category()
 
         if not selected_categories and search_query:
             selected_categories = self.object_list.values_list(
@@ -179,7 +200,8 @@ class ProductListView(ListView):
             ).distinct()
 
             selected_categories = [
-                str(category_id) for category_id in selected_categories
+                str(category_id)
+                for category_id in selected_categories
             ]
 
         context['selected_categories'] = selected_categories
@@ -190,7 +212,7 @@ class ProductListView(ListView):
         # Selected Sorting
         selected_sort = self.request.GET.get('sort', 'newest')
 
-        if selected_sort not in ['newest', 'highest_price', 'lowest_price']:
+        if selected_sort not in self.sort_options:
             selected_sort = 'newest'
 
         context['selected_sort'] = selected_sort

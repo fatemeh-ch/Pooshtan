@@ -5,6 +5,8 @@ from django.core.validators import (
     RegexValidator,
 )
 
+from decimal import Decimal
+
 from django.db import models
 from shop.choices import ProductStatusType, ProductSizeType
 
@@ -127,6 +129,42 @@ class ProductModel(models.Model):
         """
 
         return self.title
+    
+
+    def show_raw_price(self):
+        """
+        Returns the product price formatted with thousand separators.
+
+        Converts the product price into a string with commas separating
+        thousands for better readability.
+        """
+
+        return '{:,}'.format(self.price)
+
+
+    def is_discounted(self):
+        """
+        Checks whether the product has an active discount.
+
+        Returns True if the discount percentage is greater than zero,
+        otherwise returns False.
+        """
+
+        return self.discount_percent > 0
+    
+
+    def get_show_price(self):
+        """
+        Calculates and returns the discounted product price.
+
+        Applies the discount percentage to the original price
+        and formats the final price with thousand separators.
+        """
+
+        discount_amount = self.price * Decimal(self.discount_percent) / 100
+        discounted_amount = self.price - discount_amount
+
+        return '{:,}'.format(round(discounted_amount))
 
 
 class ColorModel(models.Model):

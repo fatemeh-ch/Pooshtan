@@ -35,7 +35,7 @@
 
         <!-- Category Item -->
 
-        <a href="#" class="d-flex flex-column category-item category-card position-relative">
+        <a href="{% url 'shop:product-category' slug=category.slug %}" class="d-flex flex-column category-item category-card position-relative">
             <img src="{{ category.image.url }}" class="d-block" alt="دسته {{category.alt_text}}">
 
             <div class="category-badge text-center position-absolute">
@@ -109,7 +109,7 @@
             </div>
 
             <!-- Product Price -->
-            <p class="d-flex flex-center">{{ product.price }} تومان</p>
+            <p class="d-flex flex-center">{{ product.show_raw_price }} تومان</p>
 
         </div>
 

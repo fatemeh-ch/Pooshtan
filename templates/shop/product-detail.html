@@ -70,7 +70,7 @@
         <!-- Product Price ans Discount -->
 
         <p class="product-price">
-            {{ product.price }} تومان
+            {{ product.show_raw_price }} تومان
         </p>
 
         <!-- Product Colors -->
@@ -355,7 +355,7 @@
 
             <!-- Similar Products List -->
 
-            <div class="similar-products-list d-flex justify-start">
+            <div class="similar-products-list d-flex justify-end">
 
                 {% for similar_product in similar_products %}
 
@@ -389,10 +389,6 @@
 
                     <div class="product-title d-flex justify-between align-center">
 
-                        <a href="{% url 'product-detail' slug=similar_product.slug %}">
-                            {{ similar_product.title }}
-                        </a>
-
                         <a href="#" class="add-to-cart-btn">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -404,12 +400,16 @@
                             </svg>
                         </a>
 
+                        <a href="{% url 'shop:product-detail' slug=similar_product.slug %}">
+                            {{ similar_product.title }}
+                        </a>
+
                     </div>
 
                     <!-- Product Price -->
 
                     <p class="d-flex flex-center">
-                        {{ similar_product.price }} تومان
+                        {{ similar_product.show_raw_price }} تومان
                     </p>
 
                 </div>
