@@ -54,6 +54,32 @@ Category Card
 
 /*
 ============
+Product List
+============
+*/
+
+.product-list {
+  grid-area: product-list;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.no-products-found {
+  grid-column: 1 / -1;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+}
+
+.no-products-found h3 {
+  margin: 0;
+  color: var(--color-status-error);
+}
+
+.no-products-found p {
+  margin: 0;
+}
+
+/*
+============
 Product Card
 ============
 */
@@ -61,7 +87,6 @@ Product Card
 .product-card {
   width: 15rem;
   height: fit-content;
-
   padding: var(--spacing-sm);
 
   background-color: var(--color-background-pearl-white);

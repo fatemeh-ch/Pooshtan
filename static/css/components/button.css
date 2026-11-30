@@ -256,3 +256,131 @@ Send filters Button
   background-color: var(--color-text-charcoal-brown);
   transition: var(--transition-slow);
 }
+
+
+/*
+==========
+Buttons
+==========
+*/
+
+.btn {
+  gap: var(--spacing-sm);
+  border: var(--default-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm) var(--spacing-xl);
+  font-family: var(--font-primary);
+  font-size: var(--font-size-medium);
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.btn svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  min-width: 220px;
+  background-color: var(--color-button-primary);
+  color: var(--color-button-primary-text);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover-dark-brown);
+}
+
+.btn-secondary {
+  background-color: var(--color-button-secondary);
+  color: var(--color-button-secondary-text);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-neutral-warm-taupe);
+}
+
+/*
+==========
+Icon Buttons
+==========
+*/
+
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: var(--spacing-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-light-cream);
+  color: var(--color-text-charcoal-brown);
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.icon-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-button:hover {
+  background-color: var(--color-neutral-soft-beige);
+  color: var(--color-status-error);
+}
+
+/*
+=================
+Quantity Buttons
+=================
+*/
+
+.quantity-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-light-cream);
+  color: var(--color-text-charcoal-brown);
+  font-family: var(--font-primary);
+  font-size: var(--font-size-large);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.quantity-btn:hover {
+  background-color: var(--color-neutral-soft-beige);
+}
+
+/*
+=================
+Favorite Button
+=================
+*/
+
+.favorite-button {
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-pearl-white);
+  color: var(--color-secondary-soft-brown);
+  cursor: pointer;
+}
+
+.favorite-button svg {
+  width: 100%;
+  height: 100%;
+}

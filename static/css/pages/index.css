@@ -54,27 +54,21 @@ Categories
 }
 
 /*
-============
-New Products
-============
+=============
+Product List
+=============
 */
 
-.new-products {
-  margin: 2rem;
+.product-list {
+  padding: 0 10rem;
+  margin: var(--spacing-2xl) 0;
+  column-gap: 0;
+  row-gap: var(--spacing-3xl);
 }
 
-.new-products .main-title {
-  margin-bottom: 2rem;
-}
-
-.new-products .g-main-title {
+.product-list .g-main-title {
   grid-column: 1 / -1;
   margin-bottom: var(--spacing-3xl);
-}
-
-.new-products-items {
-  grid-template-columns: repeat(3, auto);
-  gap: var(--spacing-xl);
 }
 
 /* 

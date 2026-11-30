@@ -1,0 +1,113 @@
+{% load shop_tags %}
+
+<!-- Similar Products -->
+
+<section class="similar-products d-flex flex-column">
+
+    <h3>محصولات مشابه</h3>
+
+    {% if similar_products %}
+
+    <!-- Similar Products Carousel -->
+
+    <div class="similar-products-carousel position-relative">
+
+        <!-- Previous Button -->
+
+        <button type="button" class="similar-previous-button position-absolute" aria-label="محصولات قبلی">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+        </button>
+
+        <!-- Similar Products Wrapper -->
+
+        <div class="similar-products-wrapper">
+
+            <!-- Similar Products List -->
+
+            <div class="similar-products-list d-flex justify-end">
+
+                {% for similar_product in similar_products %}
+
+                <!-- Similar Product Item -->
+
+                <div class="product-card d-flex flex-column position-relative">
+
+                    <!-- Product Image -->
+
+                    {% with first_color=similar_product.product_colors.all.0 %}
+                    {% if first_color %}
+                    {% with first_image=first_color.images.all.0 %}
+                    {% if first_image %}
+                    <img src="{{ first_image.image.url }}" alt="{{ first_image.alt_text }}">
+                    {% endif %}
+                    {% endwith %}
+                    {% endif %}
+                    {% endwith %}
+
+                    <!-- Wishlist Icon -->
+
+                    <a href="#" class="position-absolute wishlist-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                        </svg>
+                    </a>
+
+                    <!-- Product Title -->
+
+                    <div class="product-title d-flex justify-between align-center">
+
+                        <a href="#" class="add-to-cart-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" />
+                                <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" />
+                                <circle cx="18" cy="20" r="2" />
+                                <circle cx="8" cy="20" r="2" />
+                            </svg>
+                        </a>
+
+                        <a href="{% url 'shop:product-detail' slug=similar_product.slug %}">
+                            {{ similar_product.title }}
+                        </a>
+
+                    </div>
+
+                    <!-- Product Price -->
+
+                    <p class="d-flex flex-center">
+                        {{ similar_product.show_raw_price }} تومان
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Next Button -->
+
+        <button type="button" class="similar-next-button position-absolute" aria-label="محصولات بعدی">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6" />
+            </svg>
+        </button>
+
+    </div>
+    {% else %}
+
+    <p dir="rtl">محصول مشابهی وجود ندارد</p>
+
+    {% endif %}
+
+</section>
+
+<!-- End of Similar Products -->
