@@ -64,23 +64,30 @@
 
                 <div class="cart-product d-flex align-center">
 
-                    {% if item.product_images %}
+                    <a href="{% url 'shop:product-detail' slug=item.variant.product_color.product.slug %}">
 
-                    <img
-                        src="{{ item.product_images.0.image.url }}"
-                        alt="{{ item.product_images.0.alt_text }}"
+                        {% if item.product_images %}
+
+                        <img
+                            src="{{ item.product_images.0.image.url }}"
+                            alt="{{ item.product_images.0.alt_text }}"
+                        >
+
+                        {% else %}
+
+                        <img
+                            src="{% static 'images/cart/cart-coat.png' %}"
+                            alt="{{ item.variant.product_color.product.title }}"
+                        >
+
+                        {% endif %}
+
+                    </a>
+
+                    <a
+                        href="{% url 'shop:product-detail' slug=item.variant.product_color.product.slug %}"
+                        class="cart-product-info d-flex flex-column"
                     >
-
-                    {% else %}
-
-                    <img
-                        src="{% static 'images/cart/cart-coat.png' %}"
-                        alt="{{ item.variant.product_color.product.title }}"
-                    >
-
-                    {% endif %}
-
-                    <div class="cart-product-info d-flex flex-column">
 
                         <h2>{{ item.variant.product_color.product.title }}</h2>
 
@@ -90,7 +97,7 @@
                             سایز: {{ item.variant.product_size.title }}
                         </p>
 
-                    </div>
+                    </a>
 
                 </div>
 
@@ -104,11 +111,27 @@
 
                 <div class="quantity-control d-flex align-center justify-between">
 
-                    <button type="button" class="quantity-btn">−</button>
+                    <form method="POST" action="{% url 'cart:update-cart-item' %}">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                        <input type="hidden" name="action" value="decrease">
+
+                        <button type="submit" class="quantity-btn">−</button>
+
+                    </form>
 
                     <span>{{ item.quantity }}</span>
 
-                    <button type="button" class="quantity-btn">+</button>
+                    <form method="POST" action="{% url 'cart:update-cart-item' %}">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                        <input type="hidden" name="action" value="increase">
+
+                        <button type="submit" class="quantity-btn">+</button>
+
+                    </form>
 
                 </div>
 
@@ -120,14 +143,26 @@
 
                 <!-- Remove Item -->
 
-                <button type="button" class="remove-cart-item-btn d-flex flex-center" aria-label="حذف محصول">
+                <form method="POST" action="{% url 'cart:remove-cart-item' %}">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" />
-                    </svg>
+                    {% csrf_token %}
 
-                </button>
+                    <input type="hidden" name="item_id" value="{{ item.id }}">
+
+                    <button
+                        type="submit"
+                        class="remove-cart-item-btn d-flex flex-center"
+                        aria-label="حذف محصول"
+                    >
+
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                        </svg>
+
+                    </button>
+
+                </form>
 
             </div>
 
@@ -229,16 +264,25 @@
 
         <!-- Remove All Items -->
 
-        <button type="button" class="clear-cart-btn d-flex align-center justify-center">
+        <form method="POST" action="{% url 'cart:clear-cart' %}">
 
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" />
-            </svg>
+            {% csrf_token %}
 
-            حذف همه موارد
+            <button
+                type="submit"
+                class="clear-cart-btn d-flex align-center justify-center"
+            >
 
-        </button>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                </svg>
+
+                حذف همه موارد
+
+            </button>
+
+        </form>
 
         <!-- End of Remove All Items -->
 

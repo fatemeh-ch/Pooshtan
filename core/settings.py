@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     # Custom Apps
+    "core",
     "website",
     "accounts",
     "shop",

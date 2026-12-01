@@ -169,26 +169,3 @@ if (cartColorButtons.length > 0) {
     selectedColor.value = cartColorButtons[0].dataset.colorId;
 
 }
-
-
-
-/*
-====================
-Hide Toast Messages
-====================
-*/
-
-const toasts = document.querySelectorAll('.toast-message');
-
-toasts.forEach((toast) => {
-
-    setTimeout(() => {
-        toast.classList.add('hide');
-
-        setTimeout(() => {
-            toast.remove();
-        }, 300);
-
-    }, 4000);
-
-});

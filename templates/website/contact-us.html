@@ -17,36 +17,6 @@
 
 {% block content %}
 
-<!-- Messages and Errors -->
-
-<div class="toast-container">
-
-    {% if messages %}
-    {% for message in messages %}
-    <div class="toast-message toast-{{ message.tags }}">
-        {{ message }}
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    {% for field in form %}
-    {% for error in field.errors %}
-    <div class="toast-message toast-error">
-        {{ error }}
-    </div>
-    {% endfor %}
-    {% endfor %}
-
-    {% for error in form.non_field_errors %}
-    <div class="toast-message toast-error">
-        {{ error }}
-    </div>
-    {% endfor %}
-
-</div>
-
-<!-- End of Messages and Errors -->
-
 
 <!-- Primary Banner -->
 

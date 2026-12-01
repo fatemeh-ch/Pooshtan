@@ -16,25 +16,6 @@
 {% block content %}
 
 
-<!-- Toast Messages -->
-
-<div class="toast-container">
-
-    {% if messages %}
-    {% for message in messages %}
-
-    <div class="toast-message toast-{{ message.tags }}">
-        {{ message }}
-    </div>
-
-    {% endfor %}
-    {% endif %}
-
-</div>
-
-<!-- End of Toast Messages -->
-
-
 <!-- Sub Menu -->
 
 <div class="sub-menu d-flex">

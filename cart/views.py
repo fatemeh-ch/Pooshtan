@@ -7,13 +7,29 @@ from django.contrib import messages
 
 from shop.models import ProductVariantModel
 
-from .services import add_to_cart, get_or_create_cart
+from .services import (
+    add_to_cart,
+    get_or_create_cart,
+    update_cart_item_quantity,
+    remove_cart_item,
+    clear_cart
+)
 
 
 class CartSummaryTemplateView(TemplateView):
+    """
+    Displays the user's or guest's shopping cart.
+
+    Retrieves cart items, calculates discounted prices,
+    shipping cost, subtotal and final payable amount.
+    """
+
     template_name = 'cart/cart-summary.html'
 
     def get_context_data(self, **kwargs):
+        """
+        Adds cart items and calculated prices to the template context.
+        """
 
         context = super().get_context_data(**kwargs)
 
@@ -84,8 +100,15 @@ class CartSummaryTemplateView(TemplateView):
 
 
 class AddToCartView(View):
+    """
+    Handles adding a product variant to the shopping cart.
+    """
 
     def post(self, request):
+        """
+        Validates the selected color and size,
+        then adds the product variant to the cart.
+        """
 
         color_id = request.POST.get('color_id')
         size_id = request.POST.get('size_id')
@@ -116,3 +139,86 @@ class AddToCartView(View):
             messages.error(request, str(error))
 
         return redirect(request.META.get('HTTP_REFERER', '/'))
+
+
+class UpdateCartItemQuantityView(View):
+    """
+    Handles increasing or decreasing the quantity of a cart item.
+    """
+
+    def post(self, request):
+        """
+        Updates the selected cart item's quantity
+        and displays the result using Django messages.
+        """
+
+        item_id = request.POST.get('item_id')
+        action = request.POST.get('action')
+
+        if not item_id:
+            messages.error(request, 'آیتم موردنظر مشخص نشده است.')
+            return redirect('cart:cart-summary')
+
+        try:
+            update_cart_item_quantity(
+                request=request,
+                item_id=item_id,
+                action=action
+            )
+
+            messages.success(request, 'تعداد محصول به‌روزرسانی شد.')
+
+        except ValueError as error:
+            messages.error(request, str(error))
+
+        return redirect('cart:cart-summary')
+
+
+class RemoveCartItemView(View):
+    """
+    Handles removing a product from the shopping cart.
+    """
+
+    def post(self, request):
+        """
+        Removes the selected cart item
+        and displays the result using Django messages.
+        """
+
+        item_id = request.POST.get('item_id')
+
+        if not item_id:
+            messages.error(request, 'آیتم موردنظر مشخص نشده است.')
+            return redirect('cart:cart-summary')
+
+        try:
+            remove_cart_item(
+                request=request,
+                item_id=item_id
+            )
+
+            messages.success(request, 'محصول از سبد خرید حذف شد.')
+
+        except ValueError as error:
+            messages.error(request, str(error))
+
+        return redirect('cart:cart-summary')
+
+
+
+
+class ClearCartView(View):
+    """
+    Handles removing all products from the shopping cart.
+    """
+
+    def post(self, request):
+        """
+        Clears all items from the current user's or guest's cart.
+        """
+
+        clear_cart(request)
+
+        messages.success(request, 'تمام محصولات از سبد خرید حذف شدند.')
+
+        return redirect('cart:cart-summary')
