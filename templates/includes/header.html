@@ -10,7 +10,13 @@
 
         <!-- Basket -->
         <a href="{% url 'cart:cart-summary' %}" class="d-flex position-relative">
-            <span class="basket_items_nums d-inline-flex flex-center position-absolute">15</span>
+
+            {% if cart_item_count %}
+            <span class="basket_items_nums d-inline-flex flex-center position-absolute">
+                {{ cart_item_count }}
+            </span>
+            {% endif %}
+
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="lucide lucide-shopping-cart preview-icon">
@@ -19,6 +25,7 @@
                 <circle cx="18" cy="20" r="2" />
                 <circle cx="8" cy="20" r="2" />
             </svg>
+
         </a>
 
         <!-- WishList -->

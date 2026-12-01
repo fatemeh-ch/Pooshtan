@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from cart.views import (
@@ -6,7 +5,8 @@ from cart.views import (
     AddToCartView,
     UpdateCartItemQuantityView,
     RemoveCartItemView,
-    ClearCartView
+    ClearCartView,
+    AddFirstVariantToCartView
 )
 
 
@@ -23,4 +23,7 @@ urlpatterns = [
     path('item/remove/', RemoveCartItemView.as_view(), name='remove-cart-item'),
 
     path('clear/', ClearCartView.as_view(), name='clear-cart'),
+
+    path('add-first-variant/<int:product_id>/',
+         AddFirstVariantToCartView.as_view(), name='add-first-variant'),
 ]

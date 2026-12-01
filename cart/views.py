@@ -1,3 +1,4 @@
+
 from decimal import Decimal
 
 from django.shortcuts import redirect
@@ -205,8 +206,6 @@ class RemoveCartItemView(View):
         return redirect('cart:cart-summary')
 
 
-
-
 class ClearCartView(View):
     """
     Handles removing all products from the shopping cart.
@@ -222,3 +221,36 @@ class ClearCartView(View):
         messages.success(request, 'تمام محصولات از سبد خرید حذف شدند.')
 
         return redirect('cart:cart-summary')
+
+
+class AddFirstVariantToCartView(View):
+    """
+    Adds the first registered variant of a product to the shopping cart.
+    """
+
+    def post(self, request, product_id):
+        """
+        Finds the first variant of the selected product
+        and adds one unit to the shopping cart.
+        """
+
+        variant = ProductVariantModel.objects.filter(
+            product_color__product_id=product_id
+        ).order_by('id').first()
+
+        if not variant:
+            messages.error(request, 'این محصول واریانتی ندارد.')
+            return redirect(request.META.get('HTTP_REFERER', '/'))
+
+        try:
+            add_to_cart(
+                request=request,
+                variant_id=variant.id
+            )
+
+            messages.success(request, 'محصول به سبد خرید اضافه شد.')
+
+        except ValueError as error:
+            messages.error(request, str(error))
+
+        return redirect(request.META.get('HTTP_REFERER', '/'))

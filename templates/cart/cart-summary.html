@@ -68,26 +68,19 @@
 
                         {% if item.product_images %}
 
-                        <img
-                            src="{{ item.product_images.0.image.url }}"
-                            alt="{{ item.product_images.0.alt_text }}"
-                        >
+                        <img src="{{ item.product_images.0.image.url }}" alt="{{ item.product_images.0.alt_text }}">
 
                         {% else %}
 
-                        <img
-                            src="{% static 'images/cart/cart-coat.png' %}"
-                            alt="{{ item.variant.product_color.product.title }}"
-                        >
+                        <img src="{% static 'images/cart/cart-coat.png' %}"
+                            alt="{{ item.variant.product_color.product.title }}">
 
                         {% endif %}
 
                     </a>
 
-                    <a
-                        href="{% url 'shop:product-detail' slug=item.variant.product_color.product.slug %}"
-                        class="cart-product-info d-flex flex-column"
-                    >
+                    <a href="{% url 'shop:product-detail' slug=item.variant.product_color.product.slug %}"
+                        class="cart-product-info d-flex flex-column">
 
                         <h2>{{ item.variant.product_color.product.title }}</h2>
 
@@ -149,11 +142,7 @@
 
                     <input type="hidden" name="item_id" value="{{ item.id }}">
 
-                    <button
-                        type="submit"
-                        class="remove-cart-item-btn d-flex flex-center"
-                        aria-label="حذف محصول"
-                    >
+                    <button type="submit" class="remove-cart-item-btn d-flex flex-center" aria-label="حذف محصول">
 
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -268,10 +257,7 @@
 
             {% csrf_token %}
 
-            <button
-                type="submit"
-                class="clear-cart-btn d-flex align-center justify-center"
-            >
+            <button type="submit" class="clear-cart-btn d-flex align-center justify-center">
 
                 <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
