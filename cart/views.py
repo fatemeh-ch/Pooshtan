@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.shortcuts import redirect
 from django.views import View
 from django.views.generic import TemplateView
@@ -5,11 +7,80 @@ from django.contrib import messages
 
 from shop.models import ProductVariantModel
 
-from .services import add_to_cart
+from .services import add_to_cart, get_or_create_cart
 
 
 class CartSummaryTemplateView(TemplateView):
     template_name = 'cart/cart-summary.html'
+
+    def get_context_data(self, **kwargs):
+
+        context = super().get_context_data(**kwargs)
+
+        cart = get_or_create_cart(self.request)
+
+        cart_items = cart.items.select_related(
+            'variant__product_color__product',
+            'variant__product_color__color',
+            'variant__product_size'
+        ).prefetch_related(
+            'variant__product_color__images'
+        )
+
+        cart_items = list(cart_items)
+
+        subtotal = Decimal('0')
+        total_quantity = 0
+
+        for item in cart_items:
+
+            product = item.variant.product_color.product
+
+            # Calculate discounted unit price
+            discount_amount = (
+                product.price * Decimal(product.discount_percent) / Decimal('100')
+            )
+
+            item.unit_price = Decimal(round(product.price - discount_amount))
+
+            # Calculate total price for this item
+            item.total_price = item.unit_price * item.quantity
+
+            # Format prices with thousand separators
+            item.show_unit_price = '{:,}'.format(item.unit_price)
+            item.show_total_price = '{:,}'.format(item.total_price)
+
+            # Get product images
+            item.product_images = list(
+                item.variant.product_color.images.all()
+            )
+
+            subtotal += item.total_price
+            total_quantity += item.quantity
+
+        # Shipping cost
+        shipping_cost = Decimal('150000') if cart_items else Decimal('0')
+
+        # Final payable amount
+        total_price = subtotal + shipping_cost
+
+        # Format summary prices
+        show_subtotal = '{:,}'.format(subtotal)
+        show_shipping_cost = '{:,}'.format(shipping_cost)
+        show_total_price = '{:,}'.format(total_price)
+
+        context['cart'] = cart
+        context['cart_items'] = cart_items
+        context['subtotal'] = subtotal
+        context['shipping_cost'] = shipping_cost
+        context['total_price'] = total_price
+        context['total_quantity'] = total_quantity
+
+        context['show_subtotal'] = show_subtotal
+        context['show_shipping_cost'] = show_shipping_cost
+        context['show_total_price'] = show_total_price
+
+        return context
 
 
 class AddToCartView(View):

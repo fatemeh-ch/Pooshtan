@@ -33,6 +33,8 @@
 
         <div class="cart-table d-flex flex-column align-center">
 
+            {% if cart_items %}
+
             <!-- Cart Table Header -->
 
             <div class="cart-table-header d-grid align-center">
@@ -52,7 +54,9 @@
             <!-- End of Cart Table Header -->
 
 
-            <!-- Cart Item -->
+            <!-- Cart Items -->
+
+            {% for item in cart_items %}
 
             <div class="cart-item d-grid align-center">
 
@@ -60,13 +64,31 @@
 
                 <div class="cart-product d-flex align-center">
 
-                    <img src="{% static 'images/cart/cart-coat.png' %}" alt="مانتو بلند کلاسیک">
+                    {% if item.product_images %}
+
+                    <img
+                        src="{{ item.product_images.0.image.url }}"
+                        alt="{{ item.product_images.0.alt_text }}"
+                    >
+
+                    {% else %}
+
+                    <img
+                        src="{% static 'images/cart/cart-coat.png' %}"
+                        alt="{{ item.variant.product_color.product.title }}"
+                    >
+
+                    {% endif %}
 
                     <div class="cart-product-info d-flex flex-column">
 
-                        <h2>مانتو بلند کلاسیک</h2>
+                        <h2>{{ item.variant.product_color.product.title }}</h2>
 
-                        <p>رنگ: کرم <span>|</span> سایز: M</p>
+                        <p>
+                            رنگ: {{ item.variant.product_color.color.title }}
+                            <span>|</span>
+                            سایز: {{ item.variant.product_size.title }}
+                        </p>
 
                     </div>
 
@@ -74,7 +96,9 @@
 
                 <!-- Unit Price -->
 
-                <p class="cart-unit-price text-center">2,498,000 تومان</p>
+                <p class="cart-unit-price text-center">
+                    {{ item.show_unit_price }} تومان
+                </p>
 
                 <!-- Product Stocks | Quantity -->
 
@@ -82,7 +106,7 @@
 
                     <button type="button" class="quantity-btn">−</button>
 
-                    <span>1</span>
+                    <span>{{ item.quantity }}</span>
 
                     <button type="button" class="quantity-btn">+</button>
 
@@ -90,7 +114,9 @@
 
                 <!-- Total Price -->
 
-                <p class="cart-total-price text-center">2,498,000 تومان</p>
+                <p class="cart-total-price text-center">
+                    {{ item.show_total_price }} تومان
+                </p>
 
                 <!-- Remove Item -->
 
@@ -105,7 +131,21 @@
 
             </div>
 
-            <!-- End of Cart Item -->
+            {% endfor %}
+
+            <!-- End of Cart Items -->
+
+            {% else %}
+
+            <!-- Empty Cart -->
+
+            <p class="empty-cart-message">
+                سبد خرید شما خالی است.
+            </p>
+
+            <!-- End of Empty Cart -->
+
+            {% endif %}
 
         </div>
 
@@ -113,6 +153,8 @@
 
     <!-- End of Cart Items -->
 
+
+    {% if cart_items %}
 
     <!-- Cart Summary -->
 
@@ -140,7 +182,7 @@
 
                     <h2>هزینه ارسال</h2>
 
-                    <p>200,000 تومان</p>
+                    <p>{{ show_shipping_cost }} تومان</p>
 
                 </div>
 
@@ -155,7 +197,7 @@
 
                 <h2>جمع کل سبد خرید</h2>
 
-                <p>3,498,000 تومان</p>
+                <p>{{ show_subtotal }} تومان</p>
 
             </div>
 
@@ -170,7 +212,7 @@
 
             <span>مبلغ قابل پرداخت</span>
 
-            <strong>3,498,000 تومان</strong>
+            <strong>{{ show_total_price }} تومان</strong>
 
         </div>
 
@@ -220,6 +262,8 @@
     </div>
 
     <!-- End of Cart Actions -->
+
+    {% endif %}
 
 
     <!-- Latest Products -->
