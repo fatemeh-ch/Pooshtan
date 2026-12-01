@@ -1,9 +1,9 @@
+from django.core.validators import MinValueValidator
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 from shop.models import ProductVariantModel
-
-# Create your models here.
 
 
 class CartModel(models.Model):
@@ -42,6 +42,16 @@ class CartModel(models.Model):
     )
 
     class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(user__isnull=False, guest_token__isnull=True) |
+                    Q(user__isnull=True, guest_token__isnull=False)
+                ),
+                name='cart_user_or_guest'
+            )
+        ]
+
         verbose_name = 'سبد خرید'
         verbose_name_plural = 'سبدهای خرید'
 
@@ -54,8 +64,6 @@ class CartModel(models.Model):
             return f'سبد خرید {self.user.email}'
 
         return f'سبد خرید مهمان {self.guest_token}'
-
-
 
 
 class CartItemModel(models.Model):
@@ -81,6 +89,9 @@ class CartItemModel(models.Model):
 
     quantity = models.PositiveIntegerField(
         default=1,
+        validators=[
+            MinValueValidator(1)
+        ],
         verbose_name='تعداد'
     )
 
@@ -99,6 +110,10 @@ class CartItemModel(models.Model):
             models.UniqueConstraint(
                 fields=('cart', 'variant'),
                 name='unique_cart_variant'
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1),
+                name='cart_item_quantity_positive'
             )
         ]
 
