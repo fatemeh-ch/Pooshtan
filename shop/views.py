@@ -1,8 +1,8 @@
 from django.shortcuts import get_object_or_404
 from django.db.models import Count, Q
-from django.views.generic import (TemplateView,
-                                  ListView,
-                                  DetailView)
+from django.views.generic import (
+    ListView,
+    DetailView)
 
 from shop.models import (ProductModel,
                          ProductSizeModel,
@@ -35,13 +35,16 @@ class ProductDetailView(DetailView):
             'product_colors__variants__product_size',
         )
 
+
     def get_context_data(self, **kwargs):
-        """Add product color images and approved comments to the template context."""
+        """Add product color images, sizes, and approved comments to the template context."""
+
         context = super().get_context_data(**kwargs)
 
         color_images = []
 
         for product_color in self.object.product_colors.all():
+
             images = [
                 {
                     'url': image.image.url,
@@ -57,6 +60,11 @@ class ProductDetailView(DetailView):
 
         context['color_images'] = color_images
 
+        context['sizes'] = ProductSizeModel.objects.filter(
+            variants__product_color__product=self.object,
+            variants__stock__gt=0
+        ).distinct()
+
         context['comments'] = ProductComment.objects.filter(
             product=self.object,
             is_approved=True
@@ -70,8 +78,6 @@ class ProductDetailView(DetailView):
         )[:8]
 
         return context
-
-
 
 
 class ProductListView(ListView):

@@ -16,13 +16,34 @@
 {% block content %}
 
 
+<!-- Toast Messages -->
+
+<div class="toast-container">
+
+    {% if messages %}
+    {% for message in messages %}
+
+    <div class="toast-message toast-{{ message.tags }}">
+        {{ message }}
+    </div>
+
+    {% endfor %}
+    {% endif %}
+
+</div>
+
+<!-- End of Toast Messages -->
+
+
 <!-- Sub Menu -->
 
 <div class="sub-menu d-flex">
 
     <!-- Index home page -->
 
-    <a href="{% url 'website:index' %}" class="d-flex flex-center">صفحه اصلی
+    <a href="{% url 'website:index' %}" class="d-flex flex-center">
+        صفحه اصلی
+
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="15" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
             class="lucide lucide-chevron-left preview-icon">
@@ -32,8 +53,9 @@
 
     <!-- Product Category -->
 
-    <a href="{% url 'shop:product-category' slug=product.category.slug %}"
-        class="d-flex flex-center">{{product.category.title }}
+    <a href="{% url 'shop:product-category' slug=product.category.slug %}" class="d-flex flex-center">
+        {{ product.category.title }}
+
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="15" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
             class="lucide lucide-chevron-left preview-icon">
@@ -43,7 +65,9 @@
 
     <!-- Product Name -->
 
-    <p class="d-flex flex-center" style="font-size: 0.8rem;">{{ product.title }}</p>
+    <p class="d-flex flex-center" style="font-size: 0.8rem;">
+        {{ product.title }}
+    </p>
 
 </div>
 
@@ -54,13 +78,23 @@
 
 <section class="product-details-section d-grid">
 
+
     <!-- Product Details -->
 
-    <section class="product-detail d-flex flex-column">
+    <form method="post" action="{% url 'cart:add-to-cart' %}" class="product-detail d-flex flex-column">
+
+        {% csrf_token %}
+
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="color_id" id="selected-color">
+        <input type="hidden" name="size_id" id="selected-size">
+        <input type="hidden" name="quantity" id="selected-quantity" value="1">
+
 
         <!-- Product Title -->
 
         <h1 class="product-title">{{ product.title }}</h1>
+
 
         <!-- Product Brief Description -->
 
@@ -68,11 +102,13 @@
             {{ product.brief_description }}
         </p>
 
-        <!-- Product Price ans Discount -->
+
+        <!-- Product Price and Discount -->
 
         <p class="product-price">
             {{ product.show_raw_price }} تومان
         </p>
+
 
         <!-- Product Colors -->
 
@@ -87,6 +123,14 @@
                 style="background-color: {{ product_color.color.hex_code }};" data-color-id="{{ product_color.id }}">
             </button>
 
+            {% for variant in product_color.variants.all %}
+
+            <span hidden class="product-variant-stock" data-color-id="{{ product_color.id }}"
+                data-size-id="{{ variant.product_size_id }}" data-stock="{{ variant.stock }}">
+            </span>
+
+            {% endfor %}
+
             {% empty %}
 
             <p>رنگی برای این محصول ثبت نشده است.</p>
@@ -94,6 +138,7 @@
             {% endfor %}
 
         </div>
+
 
         <!-- Product Sizes -->
 
@@ -109,51 +154,59 @@
 
             {% empty %}
 
-            <p>سایز موجودی برای این محصول ثبت نشده است.</p>
+            <p>سایزی برای این محصول ثبت نشده است.</p>
 
             {% endfor %}
 
         </div>
 
+
         <!-- Product Stocks | Quantity -->
 
         <div class="quantity-control d-flex align-center justify-between">
 
-            <button type="button" class="quantity-btn">−</button>
+            <button type="button" class="quantity-btn decrease-quantity">
+                −
+            </button>
 
-            <span>1</span>
+            <span id="quantity-value">1</span>
 
-            <button type="button" class="quantity-btn">+</button>
+            <button type="button" class="quantity-btn increase-quantity">
+                +
+            </button>
 
         </div>
 
+
         <!-- Add To Cart Button -->
 
-        <a href="#">
+        <button type="submit" class="d-flex flex-center add-to-cart">
 
-            <button type="submit" class="d-flex flex-center add-to-cart">
+            افزودن به سبد خرید
 
-                افزودن به سبد خرید
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                class="lucide lucide-shopping-cart preview-icon">
 
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-shopping-cart preview-icon">
-                    <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" />
-                    <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" />
-                    <circle cx="18" cy="20" r="2" />
-                    <circle cx="8" cy="20" r="2" />
-                </svg>
+                <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" />
+                <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" />
+                <circle cx="18" cy="20" r="2" />
+                <circle cx="8" cy="20" r="2" />
 
-            </button>
+            </svg>
 
-        </a>
+        </button>
 
-    </section>
+
+    </form>
+
+    <!-- End of Product Details -->
 
 
     <!-- Product Photos -->
 
     <section class="product-pictures d-grid">
+
 
         <!-- Primary Photo -->
 
@@ -166,6 +219,7 @@
 
             </div>
 
+
             <!-- Previous Product Photo -->
 
             <button type="button" class="pre-product-img-button position-absolute" aria-label="تصویر قبلی">
@@ -176,6 +230,7 @@
                 </svg>
 
             </button>
+
 
             <!-- Next Product Photo -->
 
@@ -189,6 +244,7 @@
             </button>
 
         </div>
+
 
         <!-- Secondary Photos -->
 
@@ -225,9 +281,11 @@
 
         {% endif %}
 
+
     </section>
 
     <!-- End of Product Photos -->
+
 
     <!-- Product Color Images Data -->
 
@@ -246,9 +304,11 @@
     <h2>توضیحات محصول</h2>
 
     <div class="desc-content d-flex">
+
         <p class="text-justify">
-            {{product.description}}
+            {{ product.description }}
         </p>
+
     </div>
 
 </section>
@@ -260,6 +320,7 @@
 
 <section class="product-comments d-flex flex-column">
 
+
     <!-- New Comment -->
 
     <div class="new-comment d-flex justify-between">
@@ -269,6 +330,7 @@
         <button class="create-feedback">ثبت نظر</button>
 
     </div>
+
 
     <!-- Comment Lists -->
 
@@ -288,8 +350,11 @@
             <div class="comment-body d-flex flex-column">
 
                 <div class="top d-flex align-center">
+
                     <p>{{ comment.user.get_full_name }}</p>
+
                     <p>{{ comment.created_at }}</p>
+
                 </div>
 
                 <p class="body text-justify">
@@ -308,9 +373,11 @@
 
     </section>
 
+
 </section>
 
 <!-- End of Product Comments -->
+
 
 {% include 'includes/similar-products.html' %}
 
@@ -321,5 +388,6 @@
 {% block extra_js %}
 
 <script src="{% static 'js/product-detail.js' %}" defer></script>
+<script src="{% static 'js/product-detail-cart.js' %}" defer></script>
 
 {% endblock extra_js %}
