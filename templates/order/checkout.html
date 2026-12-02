@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}تکمیل سفارش | پوش تن{% endblock title %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/pages/checkout.css' %}">
+
+{% endblock extra_css %}
+
+
+{% block content %}
+
+
+<!-- Checkout Main -->
+
+<div class="checkout-main d-grid">
+
+    <!-- Checkout Form -->
+
+    <section class="checkout-form-section">
+
+        <form method="POST" enctype="multipart/form-data" class="checkout-form d-flex flex-column">
+
+            {% csrf_token %}
+
+            <!-- Recipient Information -->
+
+            <div class="checkout-section d-flex flex-column">
+
+                <h2 class="checkout-section-title d-flex align-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M5 21a7 7 0 0 1 14 0" />
+                    </svg>
+
+                    اطلاعات گیرنده
+
+                </h2>
+
+
+                <div class="recipient-fields d-grid">
+
+                    <!-- Recipient Name -->
+
+                    <div class="checkout-field d-flex flex-column">
+
+                        <label for="recipient_name">نام و نام خانوادگی <span>*</span></label>
+
+                        <input type="text" name="recipient_name" id="recipient_name" class="text-input"
+                            placeholder="مثال: فاطمه احمدی" required>
+
+                    </div>
+
+                    <!-- End of Recipient Name -->
+
+
+                    <!-- Phone Number -->
+
+                    <div class="checkout-field">
+
+                        <label for="phone_number">شماره تماس <span>*</span></label>
+
+                        <input type="tel" name="phone_number" id="phone_number" class="text-input"
+                            placeholder="مثال: ۰۹۱۲ ۱۲۳ ۴۵۶۷" required>
+
+                    </div>
+
+                    <!-- End of Phone Number -->
+
+                </div>
+
+            </div>
+
+            <!-- End of Recipient Information -->
+
+
+            <!-- Shipping Address -->
+
+            <div class="checkout-section">
+
+                <h2 class="checkout-section-title d-flex align-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                        <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+
+                    آدرس ارسال
+
+                </h2>
+
+
+                <!-- Province -->
+
+                <div class="checkout-field">
+
+                    <label for="province">استان <span>*</span></label>
+
+                    <input type="text" name="province" id="province" class="text-input"
+                        placeholder="نام استان را وارد کنید" required>
+
+                </div>
+
+                <!-- End of Province -->
+
+
+                <!-- City -->
+
+                <div class="checkout-field">
+
+                    <label for="city">شهر <span>*</span></label>
+
+                    <input type="text" name="city" id="city" class="text-input" placeholder="نام شهر را وارد کنید"
+                        required>
+
+                </div>
+
+                <!-- End of City -->
+
+
+                <!-- Full Address -->
+
+                <div class="checkout-field">
+
+                    <label for="full_address">آدرس کامل <span>*</span></label>
+
+                    <textarea name="full_address" id="full_address" class="text-input"
+                        placeholder="آدرس خود را به طور کامل وارد کنید..." required></textarea>
+
+                </div>
+
+                <!-- End of Full Address -->
+
+
+                <!-- Postal Code -->
+
+                <div class="checkout-field">
+
+                    <label for="postal_code">کد پستی <span>*</span></label>
+
+                    <input type="text" name="postal_code" id="postal_code" class="text-input"
+                        placeholder="مثال: ۱۲۳۴۵۶۷۸۹۰" required>
+
+                </div>
+
+                <!-- End of Postal Code -->
+
+            </div>
+
+            <!-- End of Shipping Address -->
+
+
+            <!-- Payment Receipt -->
+
+            <div class="checkout-section">
+
+                <h2 class="checkout-section-title d-flex align-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="m21 15-5-5L5 21" />
+                    </svg>
+
+                    تصویر فیش پرداخت
+
+                </h2>
+
+
+                <label for="receipt_image" class="receipt-upload d-flex flex-column flex-center text-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="45" height="45" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 16V4" />
+                        <path d="m7 9 5-5 5 5" />
+                        <path d="M20 16.5v2A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5v-2" />
+                    </svg>
+
+                    <span>عکس فیش پرداخت خود را اینجا بارگذاری کنید</span>
+
+                    <small>فرمت‌های مجاز: JPG و PNG</small>
+
+                </label>
+
+                <input type="file" name="receipt_image" id="receipt_image" accept=".jpg,.jpeg,.png"
+                    class="receipt-file-input" required>
+
+            </div>
+
+            <!-- End of Payment Receipt -->
+
+
+            <!-- Submit Order -->
+
+            <button type="submit" class="checkout-btn checkout-submit-btn d-flex align-center justify-center">
+
+                ثبت سفارش
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m5 12 5 5L20 7" />
+                </svg>
+
+            </button>
+
+            <!-- End of Submit Order -->
+
+        </form>
+
+    </section>
+
+    <!-- End of Checkout Form -->
+
+
+    <!-- Order Summary -->
+
+    <aside class="checkout-summary">
+
+        <h2 class="checkout-summary-title text-center">خلاصه سفارش</h2>
+
+
+        <!-- Order Items -->
+
+        <div class="checkout-summary-items d-flex flex-column">
+
+            {% for item in cart_items %}
+
+            <div class="checkout-summary-item d-flex align-center">
+
+                <!-- Product Image -->
+
+                {% if item.product_images %}
+
+                <img src="{{ item.product_images.0.image.url }}" alt="{{ item.variant.product_color.product.title }}">
+
+                {% endif %}
+
+                <!-- End of Product Image -->
+
+
+                <!-- Product Information -->
+
+                <div class="checkout-product-info d-flex flex-column">
+
+                    <h3>{{ item.variant.product_color.product.title }}</h3>
+
+                    <p>
+                        رنگ: {{ item.variant.product_color.color.title }}
+                        <span>|</span>
+                        سایز: {{ item.variant.product_size.title }}
+                    </p>
+
+                    <p>تعداد: {{ item.quantity }}</p>
+
+                </div>
+
+                <!-- End of Product Information -->
+
+
+                <!-- Product Price -->
+
+                <strong class="checkout-product-price">
+                    {{ item.show_total_price }} تومان
+                </strong>
+
+                <!-- End of Product Price -->
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- End of Order Items -->
+
+
+        <!-- Order Price Details -->
+
+        <div class="checkout-price-details d-flex flex-column">
+
+            <div class="checkout-price-row d-flex align-center justify-between">
+
+                <span>جمع کل محصولات</span>
+
+                <strong>{{ show_subtotal }} تومان</strong>
+
+            </div>
+
+
+            <div class="checkout-price-row d-flex align-center justify-between">
+
+                <span>هزینه ارسال</span>
+
+                <strong>{{ show_shipping_cost }} تومان</strong>
+
+            </div>
+
+        </div>
+
+        <!-- End of Order Price Details -->
+
+
+        <!-- Payable Amount -->
+
+        <div class="checkout-payable d-flex align-center justify-between">
+
+            <span>مبلغ قابل پرداخت</span>
+
+            <strong>{{ show_total_price }} تومان</strong>
+
+        </div>
+
+        <!-- End of Payable Amount -->
+
+    </aside>
+
+    <!-- End of Order Summary -->
+
+</div>
+
+<!-- End of Checkout Main -->
+
+
+{% endblock content %}
