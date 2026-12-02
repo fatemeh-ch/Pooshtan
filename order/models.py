@@ -1,5 +1,4 @@
 import uuid
-
 from decimal import Decimal
 
 from django.db import models
@@ -10,97 +9,115 @@ from shop.models import ProductVariantModel
 
 
 class OrderModel(models.Model):
-    """
-    Stores the main information of a customer's order,
-    including recipient details, delivery address,
-    payment receipt and order status.
-    """
 
     class OrderStatus(models.TextChoices):
         PENDING = 'pending', 'در انتظار تأیید'
         CONFIRMED = 'confirmed', 'تأیید شده'
         PROCESSING = 'processing', 'در حال آماده‌سازی'
         SHIPPED = 'shipped', 'ارسال شده'
-        DELIVERED = 'delivered', 'تحویل داده شده'
-        CANCELLED = 'cancelled', 'لغو شده'
 
     class PaymentStatus(models.TextChoices):
         PENDING = 'pending', 'در انتظار بررسی'
         APPROVED = 'approved', 'تأیید شده'
         REJECTED = 'rejected', 'رد شده'
 
-    # Order Information
-
     order_number = models.CharField(
         max_length=30,
         unique=True,
-        editable=False
+        editable=False,
+        verbose_name='شماره سفارش'
     )
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
-        related_name='orders'
+        related_name='orders',
+        verbose_name='کاربر'
     )
 
-    # Recipient Information
+    recipient_first_name = models.CharField(
+        max_length=150,
+        verbose_name='نام گیرنده'
+    )
 
-    recipient_first_name = models.CharField(max_length=150)
-    recipient_last_name = models.CharField(max_length=150)
-    phone_number = models.CharField(max_length=20)
+    recipient_last_name = models.CharField(
+        max_length=150,
+        verbose_name='نام خانوادگی گیرنده'
+    )
 
-    # Delivery Address
+    phone_number = models.CharField(
+        max_length=20,
+        verbose_name='شماره تماس'
+    )
 
-    province = models.CharField(max_length=100)
-    city = models.CharField(max_length=100)
-    full_address = models.TextField()
-    postal_code = models.CharField(max_length=20)
+    province = models.CharField(
+        max_length=100,
+        verbose_name='استان'
+    )
 
-    # Payment Receipt
+    city = models.CharField(
+        max_length=100,
+        verbose_name='شهر'
+    )
+
+    full_address = models.TextField(
+        verbose_name='آدرس کامل'
+    )
+
+    postal_code = models.CharField(
+        max_length=20,
+        verbose_name='کد پستی'
+    )
 
     receipt_image = models.ImageField(
-        upload_to='orders/payment_receipts/'
+        upload_to='orders/payment_receipts/',
+        verbose_name='تصویر رسید پرداخت'
     )
-
-    # Price Information
 
     subtotal = models.DecimalField(
         max_digits=12,
-        decimal_places=0
+        decimal_places=0,
+        verbose_name='مبلغ محصولات'
     )
 
     shipping_cost = models.DecimalField(
         max_digits=12,
         decimal_places=0,
-        default=Decimal('150000')
+        default=Decimal('150000'),
+        verbose_name='هزینه ارسال'
     )
 
     total_price = models.DecimalField(
         max_digits=12,
-        decimal_places=0
+        decimal_places=0,
+        verbose_name='مبلغ قابل پرداخت'
     )
-
-    # Order Status
 
     status = models.CharField(
         max_length=20,
         choices=OrderStatus.choices,
-        default=OrderStatus.PENDING
+        default=OrderStatus.PENDING,
+        verbose_name='وضعیت سفارش'
     )
 
     payment_status = models.CharField(
         max_length=20,
         choices=PaymentStatus.choices,
-        default=PaymentStatus.PENDING
+        default=PaymentStatus.PENDING,
+        verbose_name='وضعیت پرداخت'
     )
 
-    # Timestamps
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ثبت سفارش'
+    )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='آخرین به‌روزرسانی'
+    )
 
     def save(self, *args, **kwargs):
-
         if not self.order_number:
             self.order_number = f'PT-{uuid.uuid4().hex[:12].upper()}'
 
@@ -111,59 +128,72 @@ class OrderModel(models.Model):
 
     class Meta:
         verbose_name = 'سفارش'
-        verbose_name_plural = 'سفارش ها'
+        verbose_name_plural = 'سفارش‌ها'
         ordering = ['-created_at']
 
 
 class OrderItemModel(models.Model):
-    """
-    Stores individual products belonging to an order,
-    including product information and price snapshots.
-    """
 
     order = models.ForeignKey(
         OrderModel,
         on_delete=models.CASCADE,
-        related_name='items'
+        related_name='items',
+        verbose_name='سفارش'
     )
 
     product_variant = models.ForeignKey(
         ProductVariantModel,
         on_delete=models.PROTECT,
-        related_name='order_items'
+        related_name='order_items',
+        verbose_name='تنوع محصول'
     )
 
-    # Product Information Snapshot
+    product_name = models.CharField(
+        max_length=200,
+        verbose_name='نام محصول'
+    )
 
-    product_name = models.CharField(max_length=200)
-    color_name = models.CharField(max_length=50)
-    size_name = models.CharField(max_length=20)
+    color_name = models.CharField(
+        max_length=50,
+        verbose_name='رنگ محصول'
+    )
 
-    # Quantity and Price
+    size_name = models.CharField(
+        max_length=20,
+        verbose_name='سایز محصول'
+    )
 
     quantity = models.PositiveIntegerField(
-        validators=[MinValueValidator(1)]
+        validators=[MinValueValidator(1)],
+        verbose_name='تعداد'
     )
 
     unit_price = models.DecimalField(
         max_digits=12,
-        decimal_places=0
+        decimal_places=0,
+        verbose_name='قیمت واحد'
     )
 
     line_price = models.DecimalField(
         max_digits=12,
-        decimal_places=0
+        decimal_places=0,
+        verbose_name='قیمت کل'
     )
 
-    # Timestamps
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ایجاد'
+    )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='آخرین به‌روزرسانی'
+    )
 
     def __str__(self):
         return f'{self.product_name} - {self.order.order_number}'
 
     class Meta:
-        verbose_name = 'محصول سفارش'
-        verbose_name_plural = 'محصولات سفارش'
+        verbose_name = 'آیتم سفارش'
+        verbose_name_plural = 'آیتم‌های سفارش'
         ordering = ['id']
