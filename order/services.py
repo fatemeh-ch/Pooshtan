@@ -185,3 +185,38 @@ def reject_order_payment(order):
     order.save(update_fields=['payment_status', 'updated_at'])
 
     return order
+
+
+
+@transaction.atomic
+def update_order_status(order, new_status):
+    """
+    Updates an order status through valid status transitions.
+    """
+
+    order = OrderModel.objects.select_for_update().get(pk=order.pk)
+
+    if order.payment_status != OrderModel.PaymentStatus.APPROVED:
+        raise ValueError(
+            'وضعیت سفارش فقط پس از تأیید پرداخت قابل تغییر است.'
+        )
+
+    allowed_transitions = {
+        OrderModel.OrderStatus.CONFIRMED: (
+            OrderModel.OrderStatus.PROCESSING,
+        ),
+        OrderModel.OrderStatus.PROCESSING: (
+            OrderModel.OrderStatus.SHIPPED,
+        ),
+    }
+
+    allowed_statuses = allowed_transitions.get(order.status, ())
+
+    if new_status not in allowed_statuses:
+        raise ValueError('تغییر وضعیت سفارش امکان‌پذیر نیست.')
+
+    order.status = new_status
+
+    order.save(update_fields=['status', 'updated_at'])
+
+    return order

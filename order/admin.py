@@ -2,7 +2,11 @@ from django.contrib import admin, messages
 from django.utils.html import format_html
 
 from order.models import OrderModel, OrderItemModel
-from order.services import approve_order_payment, reject_order_payment
+from order.services import (
+    approve_order_payment,
+    reject_order_payment,
+    update_order_status,
+)
 
 
 class OrderItemInline(admin.TabularInline):
@@ -50,6 +54,8 @@ class OrderAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = (
+        'status',
+        'payment_status',
         'created_at',
         'updated_at',
         'receipt_preview',
@@ -111,6 +117,8 @@ class OrderAdmin(admin.ModelAdmin):
     actions = (
         'approve_selected_orders',
         'reject_selected_orders',
+        'start_processing_selected_orders',
+        'ship_selected_orders',
     )
 
     @admin.display(description='پیش‌نمایش رسید پرداخت')
@@ -189,5 +197,77 @@ class OrderAdmin(admin.ModelAdmin):
             self.message_user(
                 request,
                 f'پرداخت {error_count} سفارش رد نشد.',
+                level=messages.WARNING,
+            )
+
+    @admin.action(description='شروع آماده‌سازی سفارش‌های انتخاب‌شده')
+    def start_processing_selected_orders(self, request, queryset):
+
+        success_count = 0
+        error_count = 0
+
+        for order in queryset:
+            try:
+                update_order_status(
+                    order,
+                    OrderModel.OrderStatus.PROCESSING
+                )
+                success_count += 1
+
+            except ValueError as error:
+                error_count += 1
+                self.message_user(
+                    request,
+                    f'سفارش {order.order_number}: {error}',
+                    level=messages.ERROR,
+                )
+
+        if success_count:
+            self.message_user(
+                request,
+                f'وضعیت {success_count} سفارش به در حال آماده‌سازی تغییر کرد.',
+                level=messages.SUCCESS,
+            )
+
+        if error_count:
+            self.message_user(
+                request,
+                f'وضعیت {error_count} سفارش تغییر نکرد.',
+                level=messages.WARNING,
+            )
+
+    @admin.action(description='ارسال سفارش‌های انتخاب‌شده')
+    def ship_selected_orders(self, request, queryset):
+
+        success_count = 0
+        error_count = 0
+
+        for order in queryset:
+            try:
+                update_order_status(
+                    order,
+                    OrderModel.OrderStatus.SHIPPED
+                )
+                success_count += 1
+
+            except ValueError as error:
+                error_count += 1
+                self.message_user(
+                    request,
+                    f'سفارش {order.order_number}: {error}',
+                    level=messages.ERROR,
+                )
+
+        if success_count:
+            self.message_user(
+                request,
+                f'وضعیت {success_count} سفارش به ارسال شده تغییر کرد.',
+                level=messages.SUCCESS,
+            )
+
+        if error_count:
+            self.message_user(
+                request,
+                f'وضعیت {error_count} سفارش تغییر نکرد.',
                 level=messages.WARNING,
             )
