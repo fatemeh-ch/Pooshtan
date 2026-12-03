@@ -1,4 +1,3 @@
-
 from decimal import Decimal
 
 from django.shortcuts import redirect
@@ -11,6 +10,7 @@ from shop.models import ProductVariantModel
 from .services import (
     add_to_cart,
     get_or_create_cart,
+    synchronize_cart_with_stock,
     update_cart_item_quantity,
     remove_cart_item,
     clear_cart
@@ -34,7 +34,7 @@ class CartSummaryTemplateView(TemplateView):
 
         context = super().get_context_data(**kwargs)
 
-        cart = get_or_create_cart(self.request)
+        cart = synchronize_cart_with_stock(self.request)
 
         cart_items = cart.items.select_related(
             'variant__product_color__product',
@@ -161,13 +161,22 @@ class UpdateCartItemQuantityView(View):
             return redirect('cart:cart-summary')
 
         try:
-            update_cart_item_quantity(
+            cart_item = update_cart_item_quantity(
                 request=request,
                 item_id=item_id,
                 action=action
             )
 
-            messages.success(request, 'تعداد محصول به‌روزرسانی شد.')
+            if cart_item is None:
+                messages.warning(
+                    request,
+                    'این محصول دیگر قابل خرید نیست و از سبد خرید حذف شد.'
+                )
+            else:
+                messages.success(
+                    request,
+                    'تعداد محصول به‌روزرسانی شد.'
+                )
 
         except ValueError as error:
             messages.error(request, str(error))

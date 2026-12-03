@@ -1,7 +1,8 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.utils.html import format_html
 
 from order.models import OrderModel, OrderItemModel
+from order.services import approve_order_payment, reject_order_payment
 
 
 class OrderItemInline(admin.TabularInline):
@@ -107,6 +108,11 @@ class OrderAdmin(admin.ModelAdmin):
 
     ordering = ('-created_at',)
 
+    actions = (
+        'approve_selected_orders',
+        'reject_selected_orders',
+    )
+
     @admin.display(description='پیش‌نمایش رسید پرداخت')
     def receipt_preview(self, obj):
         if obj and obj.receipt_image:
@@ -119,3 +125,69 @@ class OrderAdmin(admin.ModelAdmin):
             )
 
         return 'رسیدی بارگذاری نشده است'
+
+    @admin.action(description='تأیید پرداخت سفارش‌های انتخاب‌شده')
+    def approve_selected_orders(self, request, queryset):
+
+        success_count = 0
+        error_count = 0
+
+        for order in queryset:
+            try:
+                approve_order_payment(order)
+                success_count += 1
+
+            except ValueError as error:
+                error_count += 1
+                self.message_user(
+                    request,
+                    f'سفارش {order.order_number}: {error}',
+                    level=messages.ERROR,
+                )
+
+        if success_count:
+            self.message_user(
+                request,
+                f'پرداخت {success_count} سفارش با موفقیت تأیید شد.',
+                level=messages.SUCCESS,
+            )
+
+        if error_count:
+            self.message_user(
+                request,
+                f'پرداخت {error_count} سفارش تأیید نشد.',
+                level=messages.WARNING,
+            )
+
+    @admin.action(description='رد پرداخت سفارش‌های انتخاب‌شده')
+    def reject_selected_orders(self, request, queryset):
+
+        success_count = 0
+        error_count = 0
+
+        for order in queryset:
+            try:
+                reject_order_payment(order)
+                success_count += 1
+
+            except ValueError as error:
+                error_count += 1
+                self.message_user(
+                    request,
+                    f'سفارش {order.order_number}: {error}',
+                    level=messages.ERROR,
+                )
+
+        if success_count:
+            self.message_user(
+                request,
+                f'پرداخت {success_count} سفارش رد شد.',
+                level=messages.SUCCESS,
+            )
+
+        if error_count:
+            self.message_user(
+                request,
+                f'پرداخت {error_count} سفارش رد نشد.',
+                level=messages.WARNING,
+            )

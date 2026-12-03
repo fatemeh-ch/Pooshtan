@@ -127,3 +127,61 @@ def create_order(
     cart.items.all().delete()
 
     return order
+
+
+@transaction.atomic
+def approve_order_payment(order):
+    """
+    Approves an order payment and decreases product variant stock.
+    """
+
+    order = OrderModel.objects.select_for_update().get(pk=order.pk)
+
+    if order.payment_status != OrderModel.PaymentStatus.PENDING:
+        raise ValueError('وضعیت پرداخت این سفارش قبلاً بررسی شده است.')
+
+    order_items = OrderItemModel.objects.filter(order=order)
+
+    variants = []
+
+    # Check stock availability before decreasing it.
+    for item in order_items:
+        variant = item.product_variant.__class__.objects.select_for_update().get(
+            pk=item.product_variant_id
+        )
+
+        if variant.stock < item.quantity:
+            raise ValueError(
+                f'موجودی محصول {item.product_name} کافی نیست.'
+            )
+
+        variants.append((variant, item.quantity))
+
+    # Decrease product stock.
+    for variant, quantity in variants:
+        variant.stock -= quantity
+        variant.save(update_fields=['stock'])
+
+    order.payment_status = OrderModel.PaymentStatus.APPROVED
+    order.status = OrderModel.OrderStatus.CONFIRMED
+
+    order.save(update_fields=['payment_status', 'status', 'updated_at'])
+
+    return order
+
+
+@transaction.atomic
+def reject_order_payment(order):
+    """
+    Rejects an order payment without changing the order status.
+    """
+
+    order = OrderModel.objects.select_for_update().get(pk=order.pk)
+
+    if order.payment_status != OrderModel.PaymentStatus.PENDING:
+        raise ValueError('وضعیت پرداخت این سفارش قبلاً بررسی شده است.')
+
+    order.payment_status = OrderModel.PaymentStatus.REJECTED
+    order.save(update_fields=['payment_status', 'updated_at'])
+
+    return order

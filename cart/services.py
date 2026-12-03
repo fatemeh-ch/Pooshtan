@@ -34,6 +34,47 @@ def get_or_create_cart(request):
 
 
 @transaction.atomic
+def synchronize_cart_with_stock(request):
+    """
+    Synchronizes cart item quantities with current product stock.
+
+    Removes unavailable products and limits item quantities
+    to the available stock.
+    """
+
+    cart = get_or_create_cart(request)
+
+    cart_items = cart.items.select_for_update().select_related(
+        'variant__product_color__product'
+    )
+
+    for cart_item in cart_items:
+
+        variant = ProductVariantModel.objects.select_for_update().get(
+            pk=cart_item.variant_id
+        )
+
+        product = variant.product_color.product
+
+        if (
+            variant.stock < 1 or
+            product.status != ProductStatusType.PUBLISHED
+        ):
+            cart_item.delete()
+            continue
+
+        if cart_item.quantity > variant.stock:
+            cart_item.quantity = variant.stock
+
+            cart_item.save(update_fields=[
+                'quantity',
+                'updated_at'
+            ])
+
+    return cart
+
+
+@transaction.atomic
 def add_to_cart(request, variant_id, quantity=1):
     """
     Adds a product variant to the user's or guest's cart.
@@ -119,7 +160,7 @@ def update_cart_item_quantity(request, item_id, action):
         product.status != ProductStatusType.PUBLISHED
     ):
         cart_item.delete()
-        raise ValueError('این محصول دیگر قابل خرید نیست و از سبد خرید حذف شد.')
+        return None
 
     if action == 'increase':
 
@@ -198,6 +239,13 @@ def merge_guest_cart(request, user):
     user_cart.items.exclude(
         variant__product_color__product__status=ProductStatusType.PUBLISHED
     ).delete()
+
+    # Limit existing user cart quantities to available stock.
+
+    for user_item in user_cart.items.select_related('variant'):
+        if user_item.quantity > user_item.variant.stock:
+            user_item.quantity = user_item.variant.stock
+            user_item.save(update_fields=['quantity', 'updated_at'])
 
     guest_token = request.session.get('cart_guest_token')
 
