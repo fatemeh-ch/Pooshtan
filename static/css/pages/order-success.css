@@ -1,0 +1,149 @@
+/*
+==================
+Main Layout
+==================
+*/
+
+.order-success-main {
+  width: min(100% - (var(--container-padding) * 2), var(--container-width));
+  margin: var(--spacing-3xl) auto;
+}
+
+
+/*
+==================
+Success Card
+==================
+*/
+
+.order-success-card {
+  width: min(100%, 600px);
+  margin: 0 auto;
+  padding: var(--spacing-2xl);
+  border: var(--default-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-background-pearl-white);
+  gap: var(--spacing-lg);
+}
+
+
+/*
+==================
+Success Icon
+==================
+*/
+
+.success-icon {
+  width: 85px;
+  height: 85px;
+  border: 1px solid var(--color-neutral-soft-beige);
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-light-cream);
+  color: var(--color-accent-caramel-brown);
+}
+
+
+/*
+==================
+Success Message
+==================
+*/
+
+.success-message {
+  gap: var(--spacing-sm);
+  text-align: center;
+}
+
+.success-message h1 {
+  margin: 0;
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-charcoal-brown);
+}
+
+.success-message p {
+  margin: 0;
+  color: var(--color-text-soft-brown);
+  font-size: var(--font-size-half-medium);
+  line-height: 2;
+}
+
+
+/*
+==================
+Order Information
+==================
+*/
+
+.success-order-info {
+  width: 100%;
+  padding: var(--spacing-lg);
+  border: var(--default-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-background-light-cream);
+  gap: var(--spacing-md);
+}
+
+.success-order-info h2 {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--font-size-medium);
+  font-weight: var(--font-weight-semibold);
+}
+
+
+/*
+==================
+Order Information Rows
+==================
+*/
+
+.success-info-row {
+  gap: var(--spacing-md);
+  font-size: var(--font-size-half-medium);
+}
+
+.success-info-row span {
+  color: var(--color-text-soft-brown);
+}
+
+.success-info-row strong {
+  color: var(--color-text-charcoal-brown);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+}
+
+
+/*
+==================
+Success Note
+==================
+*/
+
+.success-note {
+  width: 100%;
+  margin: 0;
+  color: var(--color-text-soft-brown);
+  font-size: var(--font-size-small);
+  line-height: 2;
+  text-align: center;
+}
+
+
+/*
+==================
+Back To Shop
+==================
+*/
+
+.success-back-btn {
+  width: 100%;
+  min-height: 48px;
+  gap: var(--spacing-sm);
+  text-decoration: none;
+  font-family: var(--font-primary);
+  font-size: var(--font-size-medium);
+}
+
+.success-back-btn:hover {
+  color: var(--color-text-charcoal-brown);
+}

@@ -51,9 +51,9 @@ def add_to_cart(request, variant_id, quantity=1):
         raise ValueError('تعداد باید حداقل یک باشد.')
 
     try:
-        variant = ProductVariantModel.objects.select_for_update().get(
-            pk=variant_id
-        )
+        variant = ProductVariantModel.objects.select_for_update().select_related(
+            'product_color__product'
+        ).get(pk=variant_id)
     except ProductVariantModel.DoesNotExist:
         raise ValueError('تنوع محصول موردنظر پیدا نشد.')
 
@@ -81,7 +81,7 @@ def add_to_cart(request, variant_id, quantity=1):
             variant.stock
         )
 
-        cart_item.save()
+        cart_item.save(update_fields=['quantity', 'updated_at'])
 
     return cart_item
 
@@ -91,16 +91,17 @@ def update_cart_item_quantity(request, item_id, action):
     """
     Updates the quantity of an existing cart item.
 
-    Increases or decreases the item quantity by one.
-    Prevents the quantity from exceeding the available stock
+    Prevents the quantity from exceeding available stock
     or becoming less than one.
-    Only updates items belonging to the current user's or guest's cart.
+    Removes unavailable items from the cart.
     """
 
     cart = get_or_create_cart(request)
 
     try:
-        cart_item = CartItemModel.objects.select_for_update().get(
+        cart_item = CartItemModel.objects.select_for_update().select_related(
+            'variant__product_color__product'
+        ).get(
             pk=item_id,
             cart=cart
         )
@@ -110,6 +111,15 @@ def update_cart_item_quantity(request, item_id, action):
     variant = ProductVariantModel.objects.select_for_update().get(
         pk=cart_item.variant_id
     )
+
+    product = variant.product_color.product
+
+    if (
+        variant.stock < 1 or
+        product.status != ProductStatusType.PUBLISHED
+    ):
+        cart_item.delete()
+        raise ValueError('این محصول دیگر قابل خرید نیست و از سبد خرید حذف شد.')
 
     if action == 'increase':
 
@@ -139,8 +149,6 @@ def update_cart_item_quantity(request, item_id, action):
 def remove_cart_item(request, item_id):
     """
     Removes a product from the current user's or guest's cart.
-
-    Only removes items belonging to the current cart.
     """
 
     cart = get_or_create_cart(request)
@@ -156,15 +164,103 @@ def remove_cart_item(request, item_id):
     cart_item.delete()
 
 
-
 @transaction.atomic
 def clear_cart(request):
     """
     Removes all products from the current user's or guest's cart.
-
-    Keeps the cart itself and only deletes its items.
     """
 
     cart = get_or_create_cart(request)
 
     cart.items.all().delete()
+
+
+@transaction.atomic
+def merge_guest_cart(request, user):
+    """
+    Merges the guest cart into the authenticated user's cart.
+
+    Removes unavailable items from the user's cart,
+    combines duplicate variants, and limits quantities
+    to the available stock.
+    """
+
+    user_cart, _ = CartModel.objects.get_or_create(
+        user=user
+    )
+
+    # Remove unavailable items from the user's existing cart.
+
+    user_cart.items.filter(
+        variant__stock__lte=0
+    ).delete()
+
+    user_cart.items.exclude(
+        variant__product_color__product__status=ProductStatusType.PUBLISHED
+    ).delete()
+
+    guest_token = request.session.get('cart_guest_token')
+
+    if not guest_token:
+        return
+
+    try:
+        guest_cart = CartModel.objects.select_for_update().get(
+            guest_token=guest_token
+        )
+    except CartModel.DoesNotExist:
+        request.session.pop('cart_guest_token', None)
+        return
+
+    guest_items = guest_cart.items.select_for_update().select_related(
+        'variant__product_color__product'
+    )
+
+    for guest_item in guest_items:
+
+        variant = ProductVariantModel.objects.select_for_update().select_related(
+            'product_color__product'
+        ).get(
+            pk=guest_item.variant_id
+        )
+
+        product = variant.product_color.product
+
+        if (
+            variant.stock < 1 or
+            product.status != ProductStatusType.PUBLISHED
+        ):
+            guest_item.delete()
+            continue
+
+        user_item = CartItemModel.objects.select_for_update().filter(
+            cart=user_cart,
+            variant=variant
+        ).first()
+
+        if user_item:
+            user_item.quantity = min(
+                user_item.quantity + guest_item.quantity,
+                variant.stock
+            )
+
+            user_item.save(update_fields=['quantity', 'updated_at'])
+
+            guest_item.delete()
+
+        else:
+            guest_item.cart = user_cart
+            guest_item.quantity = min(
+                guest_item.quantity,
+                variant.stock
+            )
+
+            guest_item.save(update_fields=[
+                'cart',
+                'quantity',
+                'updated_at'
+            ])
+
+    guest_cart.delete()
+
+    request.session.pop('cart_guest_token', None)

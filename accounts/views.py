@@ -3,8 +3,7 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
 from accounts.forms import AuthenticationForm, UserCreationForm
-
-# Create your views here.
+from cart.services import merge_guest_cart
 
 
 class LoginView(auth_views.LoginView):
@@ -13,11 +12,19 @@ class LoginView(auth_views.LoginView):
 
     Uses the custom authentication form and redirects
     authenticated users away from the login page.
+    Merges the guest cart into the user's cart after login.
     """
 
     form_class = AuthenticationForm
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        merge_guest_cart(self.request, form.get_user())
+
+        return response
 
 
 class LogoutView(auth_views.LogoutView):
