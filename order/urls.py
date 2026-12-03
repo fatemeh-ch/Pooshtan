@@ -1,10 +1,12 @@
+
 from django.urls import path
 
-from .views import CheckoutTemplateView
+from .views import CheckoutFormView, OrderSuccessDetailView
 
 
 app_name = 'order'
 
 urlpatterns = [
-    path('checkout/', CheckoutTemplateView.as_view(), name='checkout'),
+    path('checkout/', CheckoutFormView.as_view(), name='checkout'),
+    path('success/<str:order_number>/', OrderSuccessDetailView.as_view(), name='success'),
 ]

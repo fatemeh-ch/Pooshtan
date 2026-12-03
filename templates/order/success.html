@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}ثبت موفق سفارش | پوش تن{% endblock title %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/pages/order-success.css' %}">
+
+{% endblock extra_css %}
+
+
+{% block content %}
+
+
+<!-- Order Success Main -->
+
+<main class="order-success-main">
+
+    <section class="order-success-card d-flex flex-column align-center">
+
+        <!-- Success Icon -->
+
+        <div class="success-icon d-flex align-center justify-center">
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="45" height="45" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m5 12 4 4L19 6" />
+            </svg>
+
+        </div>
+
+        <!-- End of Success Icon -->
+
+
+        <!-- Success Message -->
+
+        <div class="success-message d-flex flex-column align-center">
+
+            <h1>سفارش شما با موفقیت ثبت شد!</h1>
+
+            <p>
+                اطلاعات سفارش و تصویر فیش پرداخت شما دریافت شد.
+                سفارش پس از بررسی پرداخت توسط مدیریت تأیید خواهد شد.
+            </p>
+
+        </div>
+
+        <!-- End of Success Message -->
+
+
+        <!-- Order Information -->
+
+        <div class="success-order-info d-flex flex-column">
+
+            <h2>اطلاعات سفارش</h2>
+
+            <!-- Order Number -->
+
+            <div class="success-info-row d-flex align-center justify-between">
+
+                <span>شماره سفارش</span>
+
+                <strong>{{ order.order_number }}</strong>
+
+            </div>
+
+            <!-- End of Order Number -->
+
+
+            <!-- Order Date -->
+
+            <div class="success-info-row d-flex align-center justify-between">
+
+                <span>تاریخ ثبت سفارش</span>
+
+                <strong>{{ order.created_at|date:"Y/m/d - H:i" }}</strong>
+
+            </div>
+
+            <!-- End of Order Date -->
+
+
+            <!-- Total Price -->
+
+            <div class="success-info-row d-flex align-center justify-between">
+
+                <span>مبلغ قابل پرداخت</span>
+
+                <strong>{{ order.total_price|floatformat:"0" }} تومان</strong>
+
+            </div>
+
+            <!-- End of Total Price -->
+
+
+            <!-- Order Status -->
+
+            <div class="success-info-row d-flex align-center justify-between">
+
+                <span>وضعیت سفارش</span>
+
+                <strong>{{ order.get_status_display }}</strong>
+
+            </div>
+
+            <!-- End of Order Status -->
+
+
+            <!-- Payment Status -->
+
+            <div class="success-info-row d-flex align-center justify-between">
+
+                <span>وضعیت پرداخت</span>
+
+                <strong>{{ order.get_payment_status_display }}</strong>
+
+            </div>
+
+            <!-- End of Payment Status -->
+
+        </div>
+
+        <!-- End of Order Information -->
+
+
+        <!-- Success Note -->
+
+        <p class="success-note">
+            پس از بررسی فیش پرداخت، وضعیت سفارش شما به‌روزرسانی خواهد شد.
+        </p>
+
+        <!-- End of Success Note -->
+
+
+        <!-- Back To Shop -->
+
+        <a href="/" class="checkout-btn success-back-btn d-flex align-center justify-center">
+
+            بازگشت به فروشگاه
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+            </svg>
+
+        </a>
+
+        <!-- End of Back To Shop -->
+
+    </section>
+
+</main>
+
+<!-- End of Order Success Main -->
+
+
+{% endblock content %}

@@ -22,13 +22,21 @@
 
     <section class="checkout-form-section">
 
-        <form method="POST" enctype="multipart/form-data" class="checkout-form d-flex flex-column">
+        <form method="POST" enctype="multipart/form-data" class="checkout-form">
 
             {% csrf_token %}
 
+
+            <!-- Non Field Errors -->
+
+            {{ form.non_field_errors }}
+
+            <!-- End of Non Field Errors -->
+
+
             <!-- Recipient Information -->
 
-            <div class="checkout-section d-flex flex-column">
+            <div class="checkout-section">
 
                 <h2 class="checkout-section-title d-flex align-center">
 
@@ -45,28 +53,51 @@
 
                 <div class="recipient-fields d-grid">
 
-                    <!-- Recipient Name -->
+                    <!-- Recipient First Name -->
 
-                    <div class="checkout-field d-flex flex-column">
+                    <div class="checkout-field">
 
-                        <label for="recipient_name">نام و نام خانوادگی <span>*</span></label>
+                        <label for="{{ form.recipient_first_name.id_for_label }}">
+                            نام گیرنده <span>*</span>
+                        </label>
 
-                        <input type="text" name="recipient_name" id="recipient_name" class="text-input"
-                            placeholder="مثال: فاطمه احمدی" required>
+                        {{ form.recipient_first_name }}
+
+                        {{ form.recipient_first_name.errors }}
 
                     </div>
 
-                    <!-- End of Recipient Name -->
+                    <!-- End of Recipient First Name -->
+
+
+                    <!-- Recipient Last Name -->
+
+                    <div class="checkout-field">
+
+                        <label for="{{ form.recipient_last_name.id_for_label }}">
+                            نام خانوادگی گیرنده <span>*</span>
+                        </label>
+
+                        {{ form.recipient_last_name }}
+
+                        {{ form.recipient_last_name.errors }}
+
+                    </div>
+
+                    <!-- End of Recipient Last Name -->
 
 
                     <!-- Phone Number -->
 
                     <div class="checkout-field">
 
-                        <label for="phone_number">شماره تماس <span>*</span></label>
+                        <label for="{{ form.phone_number.id_for_label }}">
+                            شماره تماس <span>*</span>
+                        </label>
 
-                        <input type="tel" name="phone_number" id="phone_number" class="text-input"
-                            placeholder="مثال: ۰۹۱۲ ۱۲۳ ۴۵۶۷" required>
+                        {{ form.phone_number }}
+
+                        {{ form.phone_number.errors }}
 
                     </div>
 
@@ -100,10 +131,13 @@
 
                 <div class="checkout-field">
 
-                    <label for="province">استان <span>*</span></label>
+                    <label for="{{ form.province.id_for_label }}">
+                        استان <span>*</span>
+                    </label>
 
-                    <input type="text" name="province" id="province" class="text-input"
-                        placeholder="نام استان را وارد کنید" required>
+                    {{ form.province }}
+
+                    {{ form.province.errors }}
 
                 </div>
 
@@ -114,10 +148,13 @@
 
                 <div class="checkout-field">
 
-                    <label for="city">شهر <span>*</span></label>
+                    <label for="{{ form.city.id_for_label }}">
+                        شهر <span>*</span>
+                    </label>
 
-                    <input type="text" name="city" id="city" class="text-input" placeholder="نام شهر را وارد کنید"
-                        required>
+                    {{ form.city }}
+
+                    {{ form.city.errors }}
 
                 </div>
 
@@ -128,10 +165,13 @@
 
                 <div class="checkout-field">
 
-                    <label for="full_address">آدرس کامل <span>*</span></label>
+                    <label for="{{ form.full_address.id_for_label }}">
+                        آدرس کامل <span>*</span>
+                    </label>
 
-                    <textarea name="full_address" id="full_address" class="text-input"
-                        placeholder="آدرس خود را به طور کامل وارد کنید..." required></textarea>
+                    {{ form.full_address }}
+
+                    {{ form.full_address.errors }}
 
                 </div>
 
@@ -142,10 +182,13 @@
 
                 <div class="checkout-field">
 
-                    <label for="postal_code">کد پستی <span>*</span></label>
+                    <label for="{{ form.postal_code.id_for_label }}">
+                        کد پستی <span>*</span>
+                    </label>
 
-                    <input type="text" name="postal_code" id="postal_code" class="text-input"
-                        placeholder="مثال: ۱۲۳۴۵۶۷۸۹۰" required>
+                    {{ form.postal_code }}
+
+                    {{ form.postal_code.errors }}
 
                 </div>
 
@@ -174,7 +217,8 @@
                 </h2>
 
 
-                <label for="receipt_image" class="receipt-upload d-flex flex-column flex-center text-center">
+                <label for="{{ form.receipt_image.id_for_label }}"
+                    class="receipt-upload d-flex flex-column align-center justify-center">
 
                     <svg xmlns="http://www.w3.org/2000/svg" width="45" height="45" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -189,8 +233,9 @@
 
                 </label>
 
-                <input type="file" name="receipt_image" id="receipt_image" accept=".jpg,.jpeg,.png"
-                    class="receipt-file-input" required>
+                {{ form.receipt_image }}
+
+                {{ form.receipt_image.errors }}
 
             </div>
 
@@ -223,7 +268,7 @@
 
     <aside class="checkout-summary">
 
-        <h2 class="checkout-summary-title text-center">خلاصه سفارش</h2>
+        <h2 class="checkout-summary-title">خلاصه سفارش</h2>
 
 
         <!-- Order Items -->
@@ -232,15 +277,20 @@
 
             {% for item in cart_items %}
 
-            <div class="checkout-summary-item d-flex align-center">
+            <a href="{% url 'shop:product-detail' slug=item.variant.product_color.product.slug %}"
+                class="checkout-summary-item checkout-product-link d-flex align-center">
 
                 <!-- Product Image -->
 
-                {% if item.product_images %}
+                {% with images=item.variant.product_color.images.all %}
 
-                <img src="{{ item.product_images.0.image.url }}" alt="{{ item.variant.product_color.product.title }}">
+                {% if images %}
+
+                <img src="{{ images.0.image.url }}" alt="{{ images.0.alt_text }}">
 
                 {% endif %}
+
+                {% endwith %}
 
                 <!-- End of Product Image -->
 
@@ -272,7 +322,7 @@
 
                 <!-- End of Product Price -->
 
-            </div>
+            </a>
 
             {% endfor %}
 

@@ -189,6 +189,28 @@ Order Items
   border-bottom: var(--default-border);
 }
 
+/*
+=====================
+Checkout Product Link
+=====================
+*/
+
+.checkout-product-link {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.checkout-product-link:hover {
+  color: inherit;
+}
+
+.checkout-product-link:hover .checkout-product-info h3 {
+  color: var(--color-accent-caramel-brown);
+}
+
 .checkout-summary-item img {
   width: 85px;
   height: 85px;
@@ -207,6 +229,7 @@ Order Items
   margin: 0;
   font-size: var(--font-size-half-medium);
   font-weight: var(--font-weight-medium);
+  transition: var(--transition-normal);
 }
 
 .checkout-product-info p {
