@@ -117,14 +117,25 @@ class OrderModel(models.Model):
         verbose_name='آخرین به‌روزرسانی'
     )
 
+
     def save(self, *args, **kwargs):
         if not self.order_number:
             self.order_number = f'PT-{uuid.uuid4().hex[:12].upper()}'
 
         super().save(*args, **kwargs)
 
+
     def __str__(self):
         return self.order_number
+
+
+    def show_total_price(self):
+        
+        return '{:,}'.format(self.total_price)
+
+    def show_subtotal_price(self):
+            
+            return '{:,}'.format(self.subtotal)
 
     class Meta:
         verbose_name = 'سفارش'
@@ -192,6 +203,24 @@ class OrderItemModel(models.Model):
 
     def __str__(self):
         return f'{self.product_name} - {self.order.order_number}'
+
+
+    def show_price(self):
+        """
+        Returns the product price formatted with thousand separators.
+
+        Converts the product price into a string with commas separating
+        thousands for better readability.
+        """
+
+        return '{:,}'.format(self.unit_price)
+
+    
+
+    def show_total_price(self):
+        
+        return '{:,}'.format(self.line_price)
+
 
     class Meta:
         verbose_name = 'آیتم سفارش'

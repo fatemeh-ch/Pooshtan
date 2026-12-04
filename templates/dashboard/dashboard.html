@@ -205,7 +205,9 @@
                             <tr>
 
                                 <td class="order-number">
-                                    {{ order.order_number }}
+                                    <a href="{% url 'dashboard:order-detail' order.order_number %}">
+                                        {{ order.order_number }}
+                                    </a>
                                 </td>
 
                                 <td>
@@ -213,7 +215,7 @@
                                 </td>
 
                                 <td>
-                                    {{ order.total_price|floatformat:0 }} تومان
+                                    {{ order.show_total_price }} تومان
                                 </td>
 
                                 <td>

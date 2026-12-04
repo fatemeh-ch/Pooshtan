@@ -1,0 +1,411 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block meta_description %}جزئیات سفارش ثبت‌شده در فروشگاه پوش تن{% endblock meta_description %}
+
+{% block og_title %}پوش تن | جزئیات سفارش{% endblock og_title %}
+
+{% block title %}پوش تن | جزئیات سفارش{% endblock title %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/pages/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/order-detail.css' %}">
+
+{% endblock extra_css %}
+
+{% block content %}
+
+<section class="order-detail-page">
+
+    <div class="order-detail-layout d-grid">
+
+        <!-- Dashboard Sidebar -->
+
+        <aside class="dashboard-sidebar d-flex flex-column">
+
+            <div class="user-information d-flex flex-column align-center">
+
+                <div class="user-avatar d-flex align-center justify-center">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path>
+                        <path d="M4 21a8 8 0 0 1 16 0"></path>
+                    </svg>
+
+                </div>
+
+                <h2>{{ request.user.get_full_name|default:request.user.email }}</h2>
+
+                <p>{{ request.user.email }}</p>
+
+            </div>
+
+            <nav class="dashboard-menu d-flex flex-column">
+
+                <a href="{% url 'dashboard:home' %}#orders" class="dashboard-menu-link active d-flex align-center">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 7h12l1 14H5L6 7Z"></path>
+                        <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+                    </svg>
+
+                    <span>سفارش‌های من</span>
+
+                </a>
+
+                <a href="{% url 'cart:cart-summary' %}" class="dashboard-menu-link d-flex align-center">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="9" cy="20" r="1"></circle>
+                        <circle cx="18" cy="20" r="1"></circle>
+                        <path d="M2 3h2l2.5 12h12L21 7H5"></path>
+                    </svg>
+
+                    <span>سبد خرید من</span>
+
+                </a>
+
+            </nav>
+
+            <a href="{% url 'accounts:logout' %}" class="dashboard-logout d-flex align-center">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10 17l5-5-5-5"></path>
+                    <path d="M15 12H3"></path>
+                    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+                </svg>
+
+                <form action="{% url 'accounts:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="d-block text-right">خروج از حساب</button>
+                </form>
+
+            </a>
+
+            <div class="sidebar-decoration"></div>
+
+        </aside>
+
+        <!-- End of Dashboard Sidebar -->
+
+
+        <!-- Order Detail Content -->
+
+        <div class="order-detail-content d-flex flex-column">
+
+            <!-- Order Detail Banner -->
+
+            <div class="order-detail-banner">
+
+                <img class="d-block" src="{% static 'images/order-detail-banner.png' %}" alt="banner">
+
+            </div>
+
+            <!-- End of Order Detail Banner -->
+
+
+            <!-- Back To Orders -->
+
+            <a href="{% url 'dashboard:home' %}#orders" class="back-to-orders d-inline-flex align-center">
+
+                <span>بازگشت به لیست سفارش‌ها</span>
+            </a>
+
+            <!-- End of Back To Orders -->
+
+
+            <!-- Order Information -->
+
+            <section class="order-information-section">
+
+                <div class="section-title d-flex align-center">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 8l-9-5-9 5v10l9 5 9-5V8Z"></path>
+                        <path d="m3.5 8.5 8.5 5 8.5-5"></path>
+                        <path d="M12 13.5V23"></path>
+                    </svg>
+
+                    <h2>وضعیت سفارش</h2>
+
+                </div>
+
+                <div class="order-information-table-wrapper">
+
+                    <table class="order-information-table text-center">
+
+                        <thead>
+
+                            <tr>
+                                <th>شماره سفارش</th>
+                                <th>تاریخ ثبت سفارش</th>
+                                <th>وضعیت پرداخت</th>
+                                <th>وضعیت سفارش</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+
+                                <td class="order-number">
+                                    {{ order.order_number }}
+                                </td>
+
+                                <td>
+                                    {{ order.created_at|date:"Y/m/d" }}
+                                </td>
+
+                                <td>
+
+                                    <span class="payment-status payment-{{ order.payment_status }}">
+                                        {{ order.get_payment_status_display }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="order-status status-{{ order.status }}">
+                                        {{ order.get_status_display }}
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- End of Order Information -->
+
+
+            <!-- Order Items -->
+
+            <section class="order-items-section">
+
+                <div class="section-title d-flex align-center">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                        <path d="M8 8h8M8 12h8M8 16h5"></path>
+                    </svg>
+
+                    <h2>اقلام سفارش</h2>
+
+                </div>
+
+                <div class="order-items-table-wrapper">
+
+                    <table class="order-items-table">
+
+                        <thead class="text-center">
+
+                            <tr>
+                                <th>محصول</th>
+                                <th>سایز</th>
+                                <th>رنگ</th>
+                                <th>تعداد</th>
+                                <th>قیمت واحد</th>
+                                <th>قیمت کل</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in order.items.all %}
+
+                            <tr>
+
+                                <td>
+
+                                    {% with product=item.product_variant.product_color.product %}
+
+                                    <a href="{% url 'shop:product-detail' product.slug %}"
+                                        class="order-product d-flex align-center">
+
+                                        {% with product_images=item.product_variant.product_color.images.all %}
+
+                                        {% if product_images %}
+
+                                        <img src="{{ product_images.0.image.url }}" alt="{{ item.product_name }}"
+                                            class="product-image">
+
+                                        {% else %}
+
+                                        <div class="product-image-placeholder d-flex align-center justify-center">
+
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="m8 4-4 3-2 5 4 2 2-3v9h12v-9l2 3 4-2-2-5-4-3-3 2h-4L8 4Z">
+                                                </path>
+                                            </svg>
+
+                                        </div>
+
+                                        {% endif %}
+
+                                        {% endwith %}
+
+                                        <span>{{ item.product_name }}</span>
+
+                                    </a>
+
+                                    {% endwith %}
+
+                                </td>
+
+                                <td>{{ item.size_name }}</td>
+
+                                <td>{{ item.color_name }}</td>
+
+                                <td>{{ item.quantity }}</td>
+
+                                <td>{{ item.show_price }} تومان</td>
+
+                                <td>{{ item.show_total_price }} تومان</td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- End of Order Items -->
+
+
+            <!-- Order Footer Information -->
+
+            <section class="order-footer-information d-grid">
+
+                <!-- Payment Information -->
+
+                <div class="payment-information-card">
+
+                    <div class="section-title d-flex align-center">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                            <path d="M2 9h20M6 15h4"></path>
+                        </svg>
+
+                        <h2>اطلاعات پرداخت</h2>
+
+                    </div>
+
+                    <div class="payment-information-content d-flex flex-column">
+
+                        <p>
+                            <span>وضعیت پرداخت:</span>
+
+                            <strong class="payment-text payment-text-{{ order.payment_status }}">
+                                {{ order.get_payment_status_display }}
+                            </strong>
+                        </p>
+
+                        <p>
+                            <span>تاریخ ثبت سفارش:</span>
+                            <span>{{ order.created_at|date:"Y/m/d" }}</span>
+                        </p>
+
+                        <div class="receipt-information d-flex flex-column">
+
+                            <span>تصویر رسید پرداخت:</span>
+
+                            {% if order.receipt_image %}
+
+                            <a href="{{ order.receipt_image.url }}" target="_blank">
+
+                                <img src="{{ order.receipt_image.url }}" alt="رسید پرداخت سفارش" class="d-block">
+
+                            </a>
+
+                            {% else %}
+
+                            <p>تصویر رسید پرداخت ثبت نشده است.</p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- End of Payment Information -->
+
+
+                <!-- Order Total -->
+
+                <div class="order-total-card">
+
+                    <div class="section-title d-flex align-center">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="2" width="18" height="20" rx="2"></rect>
+                            <path d="M7 6h10M7 11h2M15 11h2M7 16h2M15 16h2"></path>
+                        </svg>
+
+                        <h2>جمع کل سفارش</h2>
+
+                    </div>
+
+                    <div class="order-total-information d-flex flex-column">
+
+                        <div class="total-row d-flex align-center justify-between">
+
+                            <span>جمع کل محصولات</span>
+
+                            <span>{{ order.show_subtotal_price }} تومان</span>
+
+                        </div>
+
+                        <div class="total-row d-flex align-center justify-between">
+
+                            <span>هزینه ارسال</span>
+
+                            <span>{{ order.shipping_cost|floatformat:0 }} تومان</span>
+
+                        </div>
+
+                        <div class="total-row final-total d-flex align-center justify-between">
+
+                            <strong>مبلغ نهایی</strong>
+
+                            <strong>{{ order.show_total_price }} تومان</strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- End of Order Total -->
+
+            </section>
+
+            <!-- End of Order Footer Information -->
+
+        </div>
+
+        <!-- End of Order Detail Content -->
+
+    </div>
+
+</section>
+
+{% endblock content %}
